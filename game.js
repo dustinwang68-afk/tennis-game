@@ -1,7 +1,7 @@
 'use strict';
 /* ===== 比赛：物理、操作、电脑对手 ===== */
 const store={get(k,d){try{return JSON.parse(localStorage.getItem('clay10-'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('clay10-'+k,JSON.stringify(v))}catch{}}};
-const TUNE={runTap:6.1,runAssist:4.9,reach:1.95,sweet:1.3,swipeFull:.30,swipeFast:1.7,basePw:.42,ideal:.22,apex:.62};
+const TUNE={runTap:6.1,runAssist:4.7,reach:1.95,sweet:1.3,swipeFull:.30,swipeFast:1.7,basePw:.42,ideal:.22,apex:.62};
 let me=null,ai=null,pace=store.get('pace',1),cfg={me:0,opp:1,ven:'par',fmt:'bo3',skill:.4,diff:1},M=Score.make('bo3',0);
 const ball={p:V(0,1,0),v:V(0,0,0),G:9.8,ax:0,S:SHOT.top,b:0,by:null,live:false,vis:false};
 const bm=add(new T3.SphereGeometry(.09,16,12),new T3.MeshStandardMaterial({color:'#e2f53c',emissive:'#b6d21c',emissiveIntensity:.7}),0,1,0),hist=[];
@@ -33,6 +33,8 @@ function board(){const S=M.sets,cols=S.map(s=>s);for(const i of[0,1]){const cell
 function kinds(){const s=g.mode=='ready'||g.mode=='toss'||g.mode=='refault'?g.serve==0:false,k=s?'s':'r';if($('kinds').dataset.m==k)return;$('kinds').dataset.m=k;
  const a=s?['flat','slice','kick'].map(i=>[i,SERVE[i].n+'发球']):['top','flat','slice','drop','lob'].map(i=>[i,SHOT[i].n]);$('kinds').innerHTML=a.map(([i,n])=>`<button id="k-${k}-${i}" data-k="${i}">${n}</button>`).join('');$('kinds').style.gridTemplateColumns=`repeat(${a.length},1fr)`;mark()}
 function mark(){const c=$('kinds').dataset.m=='s'?g.sk:g.kind;for(const b of $('kinds').children)b.setAttribute('aria-pressed',b.dataset.k==c)}
+function netBtn(){const b=$('net');b.setAttribute('aria-pressed',!!g.net);b.hidden=!(g.mode=='rally'||g.mode=='toss')}
+$('net').addEventListener('pointerdown',e=>{e.preventDefault();if(g.mode!='rally'&&g.mode!='toss')return;g.net=!g.net;if(!g.net)me.tgt=null;netBtn()});
 function setKind(k){$('kinds').dataset.m=='s'?g.sk=k:(g.kind=k,g.pend&&(g.pend.kind=k));mark()}
 $('kinds').addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(b){e.preventDefault();setKind(b.dataset.k)}});
 $('kinds').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setKind(b.dataset.k)});
@@ -40,7 +42,7 @@ $('kinds').addEventListener('click',e=>{const b=e.target.closest('button');if(b)
 function ready(){g.mode='ready';g.t=0;g.serve=srv();g.pend=g.plan=g.aplan=g.sv=null;g.rally=0;ball.live=false;ball.b=0;ball.by=null;hist.length=0;
  const d=deuce()?1:-1,S=g.serve,deep=S&&ai.P.srv>85?13.4:12.7;g.home=[V(S?d*3.3:d*.9,0,S?deep:12.15),V(S?-d*.9:-d*3.3,0,S?-12.15:-12.9)];
  for(const i of[0,1]){const p=who(i);p.tgt=g.home[i].clone();p.manual=false;p.stroke=null;if(!g.fault)p.st=Math.min(1,p.st+.35)}
- board();kinds();const k=Score.stake(M);if(k&&!g.fault)say(k[1],who(k[0]).P.name,1.1)}
+ g.net=false;netBtn();board();kinds();const k=Score.stake(M);if(k&&!g.fault)say(k[1],who(k[0]).P.name,1.1)}
 function save(){store.set('m',M.done<0?{cfg,M,st:g.st}:null)}
 function award(w,why){if(g.mode!='rally')return;g.mode='dead';g.t=0;const s=g.st;s.long=Math.max(s.long,g.rally);s.pts[w]++;g.plan=g.aplan=g.pend=null;tip('');
  const e=['出界','下网','双误'].includes(why);if(e)s.err[1-w]++;else s.win[w]++;if(why=='ACE')s.ace[w]++;if(why=='双误')s.df[1-w]++;g.fault=0;
@@ -50,26 +52,28 @@ function faultServe(why){if(g.fault){return award(1-g.serve,'双误')}g.fault=1;
 
 /* 先定落点，再反推弹道。o.S 为球路参数 */
 function solve(p0,tx,tz,o){const S=o.S,G=S.G*(o.spin||1),dist=Math.hypot(tx-p0.x,tz-p0.z),f=clamp(p0.z/(p0.z-tz),.03,.97);
- let t=o.serve?S.T-S.fast*o.pw:(S.T-S.fast*o.pw)*(.42+.58*dist/22);const need=netH(lerp(p0.x,tx,f))+.12+o.margin+(o.kind=='lob'?2.7:0),base=p0.y*(1-f),tc=Math.sqrt(Math.max(.01,2*(need-base)/(G*f*(1-f))));
+ let t=o.serve?S.T-S.fast*o.pw:(S.T-S.fast*o.pw)*(.42+.58*dist/22);t*=cfg.sex=='f'?(o.serve?1.1:1.05):1;const need=netH(lerp(p0.x,tx,f))+.12+o.margin+(o.kind=='lob'?2.7:0),base=p0.y*(1-f),tc=Math.sqrt(Math.max(.01,2*(need-base)/(G*f*(1-f))));
  t=clamp(o.margin<0?tc:Math.max(t,tc),.34,3.2);const ax=(S.ax||0)*(o.by?1:-1);return{t,G,ax,v:V((tx-p0.x)/t-.5*ax*t,(-p0.y+.105+.5*G*t*t)/t,(tz-p0.z)/t)}}
 function launch(p0,tx,tz,o){const S=o.S,{t,G,ax,v}=solve(p0,tx,tz,o);
  ball.p.copy(p0);ball.G=G;ball.S=S;ball.ax=ax;ball.sd=(S.side||0)*(o.by?1:-1);ball.v.copy(v);ball.b=0;ball.by=o.by;ball.srv=!!o.serve;ball.live=true;ball.over=false;hist.length=0;
- g.top=ball.v.length()*3.6;if(!o.by)g.st.top=Math.max(g.st.top,g.top);snd.hit(o.pw,o.kind);who(1-o.by).react=o.by?0:lerp(.4,.2,cfg.skill)+rnd(0,.07);who(1-o.by).pd=9;who(1-o.by).hop=1;
+ g.top=ball.v.length()*3.6;if(!o.by)g.st.top=Math.max(g.st.top,g.top);snd.hit(o.pw,o.kind);who(1-o.by).react=o.by?.16:lerp(.42,.2,cfg.skill)+rnd(0,.07);who(1-o.by).pd=9;who(1-o.by).hop=1;
  if(o.by)g.pend=g.plan=null;else g.aplan=null}
 function stepBall(b,dt){const pz=b.p.z,py=b.p.y;b.p.x+=b.v.x*dt+.5*b.ax*dt*dt;b.v.x+=b.ax*dt;b.p.z+=b.v.z*dt;b.p.y+=b.v.y*dt-.5*b.G*dt*dt;b.v.y-=b.G*dt;let ev=null;
  if(pz*b.p.z<=0&&pz!==b.p.z){const y=lerp(py,b.p.y,pz/(pz-b.p.z));if(y<netH(b.p.x)+.05&&Math.abs(b.p.x)<6.3)ev='net'}
  if(b.p.y<.105&&b.v.y<0){b.p.y=.105;const S=b.S,f=b.b?1:0;b.b++;b.v.y*=-(f?.6:Math.min(.93,S.e*surf.e));const h=f?.7:Math.min(.97,S.h*surf.h);b.v.x=b.v.x*h+(f?0:b.sd||0);b.v.z*=h;b.G=9.8;b.ax=0;ev=ev||'bounce'}return ev}
-function predict(p,spd,delay=0){const b={p:ball.p.clone(),v:ball.v.clone(),G:ball.G,S:ball.S,b:ball.b,ax:ball.ax,sd:ball.sd};let best=null,bc=1e9,first=null;const sg=-p.dir,near=p.pos.z*sg<7.8;
- for(let t=0;t<4.4;t+=1/60){stepBall(b,1/60);if(b.b==1&&!first)first=b.p.clone();if(b.b>1)break;const z=b.p.z*sg;if(z<.5||z>17)continue;const vol=b.b==0;if(vol&&(ball.srv||!near||z>7.8||z<1.2))continue;if(b.p.y>(vol?2.6:2.2))continue;
+function predict(p,spd,delay=0){const b={p:ball.p.clone(),v:ball.v.clone(),G:ball.G,S:ball.S,b:ball.b,ax:ball.ax,sd:ball.sd};let best=null,bc=1e9,first=null;const sg=-p.dir,near=p.pos.z*sg<7.8,front=p.pos.z*sg<9;let apex=ball.p.y;
+ for(let t=0;t<4.4;t+=1/60){stepBall(b,1/60);if(b.b==1&&!first)first=b.p.clone();if(b.b>1)break;const z=b.p.z*sg;if(z<.5||z>17)continue;const vol=b.b==0;apex=Math.max(apex,b.p.y);
+  if(front&&!ball.srv&&b.v.y<0&&apex>2.7&&b.p.y>2.15&&b.p.y<2.85&&z>1&&z<10){const d=Math.max(0,Math.hypot(b.p.x-p.pos.x,b.p.z-p.pos.z)-.5),late=d/spd+delay-t,c=Math.max(0,late)*12+Math.abs(b.p.y-2.55)*.5-1.4+t*.2;if(c<bc){bc=c;best={p:b.p.clone(),t:g.time+t,vol,late,smash:true}}continue}
+  if(vol&&(ball.srv||!near||z>7.8||z<1.2))continue;if(b.p.y>(vol?2.6:2.2))continue;
   const d=Math.max(0,Math.hypot(b.p.x-p.pos.x,b.p.z-p.pos.z)-.95),late=d/spd+delay-t,c=Math.max(0,late)*12+Math.abs(b.p.y-(b.p.y>1.9&&vol?2.4:1.05))*.9+t*(vol?.6:.25);if(c<bc){bc=c;best={p:b.p.clone(),t:g.time+t,vol,late}}}
  if(best)best.first=first;return best}
 
 const strokeName=(p,k)=>k=='smash'?'smash':(p.side>0?'fh':'bh')+(k=='volley'?'Vol':k=='slice'?'Slice':k=='drop'?'Drop':p.side<0&&p.P.one?'One':k=='flat'?'Flat':k=='lob'?'Lob':'Top');
 /* 某一拍的实际球路、力量和散布 */
 function quality(p,b0,vol,shot){const d=Math.hypot(b0.x-p.pos.x,b0.z-p.pos.z),stretch=shot.near?0:clamp((d-TUNE.sweet)/(TUNE.reach-TUNE.sweet),0,1),rawY=b0.y;
- let kind=shot.kind;if(rawY>1.9&&kind!='lob'&&kind!='drop'&&Math.abs(p.pos.z)<9.5)kind='smash';else if(vol&&kind!='lob'&&kind!='drop')kind='volley';
+ let kind=shot.kind;if(rawY>1.9&&Math.abs(p.pos.z)<9.5)kind='smash';else if(vol&&kind!='lob'&&kind!='drop')kind='volley';
  const S=SHOT[kind],inc=clamp((Math.hypot(ball.v.x,ball.v.z)-14)/14,0,1),bh=p.side<0?(1-p.P.bh)*.4:0,awk=(rawY>1.55&&kind!='smash'?.16:0)+(rawY<.45&&kind!='slice'?.2:0);
- let pw=clamp(shot.pw*(.72+.4*pct(p,'pow')),0,1.12);if(kind=='volley')pw*=.75;if(kind=='smash')pw=clamp(pw+.3,.5,1.1);pw*=1-stretch*.45;
+ let pw=clamp(shot.pw*(.72+.4*pct(p,'pow')),0,1.12);if(kind=='volley')pw*=.75;if(kind=='smash')pw=clamp(pw+.45,.7,1.1);pw*=1-stretch*.45;
  let sg=(shot.err+stretch*.75+inc*.24*(kind=='slice'||kind=='lob'?.4:1)+pw**2*.42+bh+awk+(p.st<.3?(.3-p.st)*1.6:0))*S.err*(1.32-.42*pct(p,'ctl'));
  if(kind=='drop')sg+=clamp((Math.abs(b0.z)-9)/5,0,1)*.4;return{kind,S,pw,sg,stretch,sx:sg*.62,sz:sg*(kind=='drop'?.55:1),sm:sg*.25,spin:kind=='top'?.86+.2*pct(p,'spin'):1}}
 const Phi=z=>{const t=1/(1+.2316419*Math.abs(z)),q=.3989423*Math.exp(-z*z/2)*t*(.3193815+t*(-.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return z>0?1-q:q},btw=(a,b,m,s)=>Phi((b-m)/Math.max(s,.01))-Phi((a-m)/Math.max(s,.01));
@@ -88,13 +92,13 @@ function aimFrom(dx,dy,dt){const H=innerHeight,len=Math.hypot(dx,dy),frac=clamp(
  const s=V(me.pos.x,0,me.pos.z).project(cam),ox=(s.x+1)/2*innerWidth,oy=(1-s.y)/2*H,vy=Math.min(dy,-Math.abs(dx)*.3-1),n=Math.hypot(dx,vy),a=toGround(ox,oy),b=toGround(ox+dx/n*40,oy+vy/n*40);let x=0;if(a&&b)x=a.x+(b.x-a.x)*((-depth-a.z)/(b.z-a.z||-1));
  if(serve){const d=deuce()?-1:1;x=d*clamp(x*d,.18,W-.16)}else if(Math.abs(x)<W+1.6)x=clamp(x,-W+.35,W-.35);else x=Math.sign(x)*(W-.12);return{x,z:-depth,pw}}
 const tossY=t=>1.35+4.355*t-3.51*t*t;
-function toss(){if(g.mode!='ready'||g.serve||g.t<.35)return;g.mode='toss';g.t=0;g.sv=null;me.side=1;me.stroke={k:'serve',T:g.time+TUNE.apex,wait:true}}
+function toss(){if(g.mode!='ready'||g.serve||g.t<.35)return;g.mode='toss';g.t=0;g.sv=null;netBtn();me.side=1;me.stroke={k:'serve',T:g.time+TUNE.apex,wait:true}}
 function aiServe(){const d=deuce()?1:-1,sec=g.fault,P=ai.P,r=Math.random(),wide=d*rnd(3.1,3.8),tee=d*rnd(.35,1),body=d*rnd(1.6,2.5),bhT=d<0?wide:tee;const x=r<.45?bhT:r<.8?(bhT==wide?tee:wide):body;
  const kind=sec?(Math.random()<.7?'kick':'slice'):P.srv>80?(Math.random()<.65?'flat':'slice'):(Math.random()<.4?'flat':P.spin>85?'kick':'slice');const pw=clamp((sec?.35:.62)*(.45+.7*pct(ai,'srv'))*(.7+.5*cfg.skill)+rnd(-.1,.1),.1,1),S=SERVE[kind];
  g.mode='toss';g.t=0;ai.side=1;ai.stroke={k:'serve',T:g.time+TUNE.apex};g.sv={x,z:rnd(5,6),pw,kind,sig:(S.sig[0]+pw*pw*S.sig[1])*(sec?.75:1.25)*(1.35-.4*cfg.skill),at:TUNE.apex}}
 function strikeServe(){const i=g.serve,s=who(i),q=g.sv,S=SERVE[q.kind];s.stroke={k:'serve',T:g.time,ball:ball.p.clone(),hit:true};g.mode='rally';g.rally=1;const p0=ball.p.clone();p0.y=clamp(p0.y+.08,2.1,2.8);
  launch(p0,q.x+gauss()*q.sig*.75,q.z+gauss()*q.sig*.8,{S,kind:'serve',pw:q.pw,serve:true,by:i,margin:.13+gauss()*q.sig*.2});if(q.pw>.3||q.rate)say('',(q.rate?q.rate+'　':'')+S.n+'发球 '+Math.round(g.top)+' km/h',1);
- if(i&&!g.fault&&Math.random()<ai.P.net*.7)ai.rush=true;kinds()}
+ ai.rush=!!i&&!g.fault&&Math.random()<ai.P.net*.8*(venue.s=='grass'?1.3:1);netBtn();kinds()}
 const early=[['完美',.1,.05],['不错',.24,.2],['偏早',.55,.58],['太早',9,1.15]];
 /* 发球意图：散布由球种、力量、抛球时机决定 */
 function serveShot(a,at){const S=SERVE[g.sk],off=Math.max(0,Math.abs(at-TUNE.apex)-.05)/DIFF[cfg.diff].win,rate=off<.05?'完美':off<.14?'不错':at<TUNE.apex?'偏早':'偏晚',pw=clamp(a.pw*(.5+.6*pct(me,'srv'))*(rate=='完美'?1.06:1-off),0,1.08);return{x:a.x,z:a.z,pw,kind:g.sk,sig:(S.sig[0]+pw*pw*S.sig[1]+off*1.5)*(1.3-.4*pct(me,'srv')),at,rate}}
@@ -117,7 +121,7 @@ function swipe(dx,dy,dt){
  else if(g.mode=='rally'&&ball.live&&ball.by==1)g.pend={...aimFrom(dx,dy,dt),kind:g.kind,at:g.time}}
 function playerHit(){const rel=ball.p.x-me.pos.x,tm=timing(g.time-g.pend.at,rel),s={...g.pend,err:tm.err,pw:Math.min(1,g.pend.pw+tm.plus)*tm.mul,x:g.pend.x+tm.sh};
  let nm='';if(rel>0&&ball.p.x<-.9&&ball.b){nm='侧身';s.pw=Math.min(1,s.pw+.1)}
- me.tgt=null;me.manual=false;const k=hitBy(me,0,s);say('',nm+label(me,k)+'　'+tm.rate,.8);if(g.kind=='drop'||g.kind=='lob'){g.kind='top';mark()}}
+ me.tgt=null;me.manual=false;g.lastX=s.x;const k=hitBy(me,0,s);if(g.net||me.pos.z<7)g.net=true,netBtn();say('',nm+label(me,k)+'　'+(g.pend.auto?'自动':tm.rate),.8);if(g.kind=='drop'||g.kind=='lob'){g.kind='top';mark()}}
 function tapAt(x,y){if(g.mode!='rally')return;const p=toGround(x,y);if(!p)return;me.tgt=V(clamp(p.x,-8,8),0,clamp(p.z,1.4,16));me.manual=true;me.want2=null;walk.position.set(me.tgt.x,.015,me.tgt.z);g.walkT=.6}
 
 let ptr=null;
@@ -134,9 +138,9 @@ function moveP(p,spd,dt){const t=p.tgt;let vx=0,vz=0;if(t){const dx=t.x-p.pos.x,
  const k=1-Math.exp(-surf.grip*dt);p.vel.x=lerp(p.vel.x,vx,k);p.vel.z=lerp(p.vel.z,vz,k);p.pos.addScaledVector(p.vel,dt);if(g.mode=='rally'){const v=Math.hypot(p.vel.x,p.vel.z);p.st=clamp(p.st+(v>3?-.05*v/5:.03)*dt,0,1)}}
 const slow=p=>(p.st<.35?.78+.22*p.st/.35:1)*surf.run*(.86+.17*pct(p,'spd'));
 function stand(p,pt,side){const rt=-p.dir,rel=(pt.x-p.pos.x)*rt;p.side=side||(Math.abs(rel)>.35?(rel>0?1:-1):p.side);return V(pt.x-p.side*rt*(pt.y>1.9?.2:.95),0,pt.z-p.dir*.45)}
-function contact(p){const d=Math.hypot(ball.p.x-p.pos.x,ball.p.z-p.pos.z),fw=-p.dir,ok=ball.b==1||(!ball.srv&&p.pos.z*fw<8.6),past=(ball.p.z-p.pos.z)*fw>-.47,can=d<TUNE.reach&&ball.p.y<2.8&&ok&&ball.b<2,grow=d>(p.pd??9);p.pd=d;return{can,go:can&&(grow||past)}}
+function contact(p,pl){if(pl?.smash){const d=Math.hypot(ball.p.x-p.pos.x,ball.p.z-p.pos.z),can=d<2.05&&ball.p.y<2.98&&ball.p.y>1.7&&ball.b<2;return{can,go:can&&g.time>=pl.t-.006}}const d=Math.hypot(ball.p.x-p.pos.x,ball.p.z-p.pos.z),fw=-p.dir,ok=ball.b==1||(!ball.srv&&p.pos.z*fw<8.6),past=(ball.p.z-p.pos.z)*fw>-.47,can=d<TUNE.reach&&ball.p.y<2.8&&ok&&ball.b<2,grow=d>(p.pd??9);p.pd=d;return{can,go:can&&(grow||past)}}
 /* 引拍跟着来球走；没有滑动时停在引拍位置等 */
-function prep(p,pl,kind,hold){const lead=pl.t-g.time;if(lead>1||p.stroke?.hit&&g.time-p.stroke.T<.4)return;const k=pl.p.y>1.9&&kind!='lob'&&kind!='drop'?'smash':pl.vol&&kind!='lob'&&kind!='drop'?'volley':kind;p.stroke={k:strokeName(p,k),T:pl.t,ball:pl.p,wait:hold}}
+function prep(p,pl,kind,hold){const lead=pl.t-g.time;if(lead>1||p.stroke?.hit&&g.time-p.stroke.T<.4)return;const k=pl.smash?'smash':pl.vol&&kind!='lob'&&kind!='drop'?'volley':kind;p.stroke={k:strokeName(p,k),T:pl.t,ball:pl.p,wait:hold}}
 function clocks(){for(const p of[me,ai]){const s=p.stroke;if(!s)continue;s.t=g.time-s.T;if(s.wait&&!(s.k=='serve'&&g.sv))s.t=Math.min(s.t,-.2);if(!s.hit&&s.t>.25)p.stroke=null}}
 function step(dt){g.time+=dt;g.t+=dt;const sm=TUNE.runTap*slow(me),sa=lerp(3.8,5.7,cfg.skill)*slow(ai);
  if(g.mode=='ready'){ball.vis=true;const s=who(g.serve);ball.p.set(s.pos.x+s.dir*.1,1.08,s.pos.z+s.dir*.52);tip(g.serve?'':g.fault?'二发：选上旋更稳，按住抛球':'按住抛球，到最高点时向上滑');if(g.serve&&g.t>1.25)aiServe();else if(ptr)toss()}
@@ -154,22 +158,27 @@ function step(dt){g.time+=dt;g.t+=dt;const sm=TUNE.runTap*slow(me),sa=lerp(3.8,5
  let ms=sm;
  if(g.mode=='rally'&&!ball.over){
   if(ball.by==1){if(!g.plan||g.plan.n--<0){const r=predict(me,sm);if(r){r.n=8;g.plan=r}else if(g.plan)g.plan.n=8}
-   const pl=g.plan;if(pl){if(!me.manual&&$('assist').checked){me.tgt=stand(me,pl.p,me.lock);ms=TUNE.runAssist*slow(me)}
+   const pl=g.plan;if(pl){if(!me.manual&&$('assist').checked){if(me.react>0)me.react-=dt;else me.tgt=stand(me,pl.p,me.lock);ms=(g.net||pl.smash?TUNE.runTap*.93:TUNE.runAssist)*slow(me)}
     else if(me.manual&&me.tgt){const rel=pl.p.x-me.tgt.x;if(Math.abs(rel)<2&&Math.abs(me.tgt.z-pl.p.z)<2.2){me.lock=rel>=0?1:-1;me.tgt=stand(me,pl.p,me.lock)}}prep(me,pl,g.pend?.kind||g.kind,!g.pend)}
-   const q=contact(me);if(!g.pend&&q.can&&ptr){const dx=ptr.lx-ptr.x,dy=ptr.ly-ptr.y;if(Math.hypot(dx,dy)>innerHeight*.07&&ball.p.z-me.pos.z>.1){swipe(dx,dy,secs(ptr));ptr=null}}
+   const q=contact(me,pl);if(!g.pend&&pl?.smash&&q.go&&!(ptr&&Math.hypot(ptr.lx-ptr.x,ptr.ly-ptr.y)>22))g.pend={x:(ai.pos.x>0?-1:1)*rnd(2.2,3.2),z:-rnd(7.5,9.5),pw:.8,kind:'top',at:g.time-TUNE.ideal-.2,auto:true};
+   if(!g.pend&&q.can&&ptr){const dx=ptr.lx-ptr.x,dy=ptr.ly-ptr.y;if(Math.hypot(dx,dy)>innerHeight*.07&&ball.p.z-me.pos.z>.1){swipe(dx,dy,secs(ptr));ptr=null}}
    if(g.pend&&q.go){playerHit();me.lock=0}
-  }else{me.lock=0;ai.react-=dt;if(ai.react<=0){if(!g.aplan||g.aplan.n--<0){const r=predict(ai,sa);if(r){r.n=10;g.aplan=r}else if(g.aplan)g.aplan.n=10}
-    if(g.aplan){ai.tgt=stand(ai,g.aplan.p);prep(ai,g.aplan,'top',false)}if(contact(ai).go)aiHit()}}
-  if(ball.by==1&&!ai.tgt){ai.tgt=ai.rush?V(clamp(ball.p.x*.25,-1.4,1.4),0,-3.6):V(clamp(-ball.p.x*.12,-1,1),0,-12.3)}}
+  }else{me.lock=0;if(g.net&&!me.manual&&!ball.srv){me.tgt=V(clamp((g.lastX||0)*.42,-1.6,1.6),0,3.5);ms=TUNE.runTap*.95*slow(me)}ai.react-=dt;if(ai.react<=0){if(!g.aplan||g.aplan.n--<0){const r=predict(ai,sa);if(r){r.n=10;g.aplan=r}else if(g.aplan)g.aplan.n=10}
+    if(g.aplan){ai.tgt=stand(ai,g.aplan.p);prep(ai,g.aplan,'top',false)}if(contact(ai,g.aplan).go)aiHit()}}
+  if(ball.by==1&&!ai.tgt){ai.tgt=ai.rush?V(clamp(ball.v.x*.12+ball.p.x*.15,-1.6,1.6),0,-3.4):V(clamp(-ball.p.x*.12,-1,1),0,-12.3)}}
  moveP(me,g.mode=='rally'?ms:5,dt);moveP(ai,g.mode=='rally'?sa:5,dt);me.pos.z=clamp(me.pos.z,.9,16);if(ai.pos.z>-.9)ai.pos.z=-.9}
-/* 电脑战术：压反手、斜线调动、随球上网、放小球、被压制时切削或高吊防守 */
-function aiHit(){const P=ai.P,k=cfg.skill,aim=lerp(.28,.74,k),R=Math.random,smart=R()<aim,rel=(ball.p.x-ai.pos.x)*-ai.dir,bh=rel<0,d=Math.hypot(ball.p.x-ai.pos.x,ball.p.z-ai.pos.z),pushed=d>1.35||ai.pos.z<-14,meNet=me.pos.z<6.5;
- let x=smart?(Math.abs(me.pos.x)<.9?-1:me.pos.x>0?-1:1)*rnd(2.2,3.6):R()<.35?-rnd(1.2,3):rnd(-2.4,2.4),z=rnd(8.4,10.8),pw=clamp(lerp(.3,.72,k)+rnd(-.18,.18),0,1),kind=P.spin>88||R()<.6?'top':'flat';
- if(bh&&R()<(P.one?.5:.18)||venue.s=='grass'&&R()<.15)kind='slice';
- if(pushed){pw*=.5;kind=R()<.45?'lob':'slice';z=rnd(9,10.8)}
- else if(meNet&&R()<aim+.15){if(R()<.4){kind='lob';z=10.3;pw=.2}else{kind='top';pw=Math.min(1,pw+.2);x=(me.pos.x>0?-1:1)*rnd(2.8,3.7);z=rnd(6,9)}}
- else if(R()<P.drop*(me.pos.z>12.6?2:1)&&ai.pos.z>-12){kind='drop';z=rnd(2,3.6);x=(me.pos.x>0?-1:1)*rnd(1.5,3.3)}
- ai.tgt=null;ai.rush=ai.pos.z>-7||(!pushed&&kind!='drop'&&z>9&&R()<P.net*(ball.p.z>-10?.9:.4));hitBy(ai,1,{x,z,kind,pw,err:lerp(1,.46,k)});if(kind=='lob')ai.rush=false}
+/* 电脑战术：有机会就进攻空当并随球上网，相持时压反手，被动时切削或高吊；越强越会抓机会、失误越少 */
+function aiHit(){const P=ai.P,k=cfg.skill,R=Math.random,rel=(ball.p.x-ai.pos.x)*-ai.dir,bh=rel<0,d=Math.hypot(ball.p.x-ai.pos.x,ball.p.z-ai.pos.z),pushed=d>1.45||ai.pos.z<-14.2||ai.st<.15,meNet=me.pos.z<6.8,vol=ball.b==0,high=ball.p.y>1.9,mx=me.pos.x+me.vel.x*.25,open=mx>0?-1:1,off=Math.abs(mx),short=ai.pos.z>-11.6;
+ let x,z=rnd(8.4,10.8),pw=clamp(lerp(.2,.62,k)+rnd(-.15,.15),0,1),kind=P.spin>88||R()<.62?'top':'flat',err=lerp(.95,.5,k),attack=false;
+ x=R()<lerp(.3,.7,k)?-rnd(1.4,3.2):rnd(-2.6,2.8);
+ const want=lerp(.34,.72,k)+(short?.28:0)+(off>1.8?.25:0)+(P.pow-78)/120;
+ if(high&&ai.pos.z>-9.5||vol){x=open*rnd(2.1,3.5);z=high?rnd(7,9.8):rnd(5.5,9.5);pw=lerp(.55,.95,k);kind='flat';err*=.85;attack=true}
+ else if(pushed){pw*=.5;kind=R()<(meNet?.5:.36)?'lob':'slice';z=rnd(9,10.8);x=rnd(-1.8,1.8)}
+ else if(meNet){if(R()<lerp(.3,.45,k)){kind='lob';z=10.4;x=rnd(-2,2);pw=.2}else{kind='top';pw=lerp(.55,.9,k);x=open*rnd(2.6,3.75);z=rnd(6,9.5);err*=1.1}}
+ else if((me.pos.z>12.4||off>2.4)&&ai.pos.z>-12.3&&R()<P.drop*(me.pos.z>13?2.6:1.4)){kind='drop';z=rnd(1.9,3.4);x=open*rnd(1.6,3.4)}
+ else if(R()<want){attack=true;x=open*rnd(2.7,3.72);z=rnd(7.4,10.6);pw=clamp(lerp(.5,.96,k)+(short?.12:0),0,1.05);kind=R()<.6?'flat':'top';err*=1.08}
+ else if(bh&&R()<(P.one?.45:.16)||venue.s=='grass'&&R()<.15)kind='slice';
+ ai.tgt=null;ai.rush=kind!='lob'&&kind!='drop'&&(ai.pos.z>-7||!pushed&&(attack||z>9.4)&&R()<(short?.3:.06)+P.net*(short?.7:.4));hitBy(ai,1,{x,z,kind,pw,err})}
 
 const cp=V(0,8,24),cl=V(0,0,0);let heroA=0;
 function camGoal(){// 站在球员身后，朝对面场地中央偏转，球场尽量占满屏幕
@@ -182,7 +191,7 @@ function view(dt){const h=g.mode=='menu',k=h?1:g.mode=='toss'||g.mode=='rally'?P
  if(on){if(pl.first&&!ball.b)land.position.set(pl.first.x,.025,pl.first.z);const o=pl.t-g.time-TUNE.ideal;ring.position.set(me.pos.x,.02,me.pos.z);ring.scale.setScalar(clamp(.62+Math.max(0,o)*1.7,.62,2.6));ring.material.color.set(Math.abs(o)<.12*DIFF[cfg.diff].win?'#58e07a':'#fffaf0');ring.material.opacity=g.pend?.15:.95}
  if(tossR.visible){tossR.position.copy(ball.p);tossR.quaternion.copy(cam.quaternion);const o=Math.abs(g.t-TUNE.apex);tossR.scale.setScalar(1+o*4);tossR.material.color.set(o<.1*DIFF[cfg.diff].win?'#58e07a':'#fffaf0')}
  g.walkT=(g.walkT||0)-dt;if(g.walkT<0)walk.position.y=-5;if(msgT>0&&(msgT-=dt)<=0)$('msg').classList.remove('on');
- if(h){const w=cam.aspect>.8,a=demo?.back?0:Math.PI;cam.position.set(w?1.1:0,1.5,demo&&!w?14.2:w?13.4:14.6);cam.lookAt(w?1.1:0,demo&&!w?.55:w?.95:.02,8);drawPreview(1)}
+ if(h){const w=cam.aspect>.8,a=demo?.back?0:Math.PI;cam.position.set(w?1.1:0,1.5,demo&&!w?14.2:w?13.4:15.6);cam.lookAt(w?1.1:0,demo&&!w?.55:w?.95:-.42,8);drawPreview(1)}
  else{$('st').firstChild.style.transform='scaleX('+me.st.toFixed(3)+')';const[a,b]=camGoal(),e=1-Math.exp(-2.6*dt);if(g.snap){cp.copy(a);cl.copy(b);g.snap=0}cp.lerp(a,e);cl.lerp(b,e);cam.position.copy(cp);cam.lookAt(cl);cam.updateMatrixWorld();drawPreview(dt)}}
 /* 首页与动作演示 */
 const SHOW=['fhTop','bhTop','fhFlat','bhSlice','fhSlice','fhDrop','fhLob','fhVol','serve','smash'];let demo=null;
@@ -191,4 +200,4 @@ function size(){const w=innerWidth,h=innerHeight;renderer.setPixelRatio(Math.min
 addEventListener('resize',size);size();
 let last=0;function frame(t){const dt=Math.min((t-last)/1000||0,.05);last=t;if(!g.paused&&me){if(g.mode!='menu'&&g.mode!='over'){const q=dt*(g.mode=='toss'||g.mode=='rally'?PACE[pace].k:1),n=Math.max(1,Math.ceil(q*120));for(let i=0;i<n;i++)step(q/n)}view(dt)}renderer.render(scene,cam);requestAnimationFrame(frame)}
 function cast(){for(const p of[me,ai])if(p)scene.remove(p.root);const w=venue.s=='grass';me=person(PLAYERS[cfg.me],-1,w);ai=person(PLAYERS[cfg.opp],1,w)}
-async function startMatch(c,saved){cfg={...cfg,...c};demo=null;busy(true);await Promise.all([loadHuman(cfg.me),loadHuman(cfg.opp)]);busy(false);g.snap=1;setVenue(cfg.ven);for(const m of marks)m.position.y=-5;cast();M=saved?.M||Score.make(cfg.fmt,Math.random()<.5?0:1);g.st=saved?.st||newStats();g.fault=0;g.paused=false;$('msg').classList.remove('on');$('kinds').dataset.m='';show('');$('hud').hidden=false;ready();me.pos.copy(g.home[0]);ai.pos.copy(g.home[1]);if(!saved)say(who(g.serve).P.name.split('·').pop()+'先发球',venue.city+'　'+surf.n+'　'+FMT[cfg.fmt],1.8);save()}
+async function startMatch(c,saved){cfg={...cfg,cap:11,...c};cfg.sex=PLAYERS[cfg.me].sex;demo=null;busy(true);await Promise.all([loadHuman(PLAYERS[cfg.me].mdl),loadHuman(PLAYERS[cfg.opp].mdl)]);busy(false);g.snap=1;setVenue(cfg.ven,cfg.cap);for(const m of marks)m.position.y=-5;cast();M=saved?.M||Score.make(cfg.fmt,Math.random()<.5?0:1);g.st=saved?.st||newStats();g.fault=0;g.paused=false;$('msg').classList.remove('on');$('kinds').dataset.m='';show('');$('hud').hidden=false;ready();me.pos.copy(g.home[0]);ai.pos.copy(g.home[1]);if(!saved)say(who(g.serve).P.name.split('·').pop()+'先发球',venue.city+'　'+surf.n+'　'+FMT[cfg.fmt],1.8);save()}

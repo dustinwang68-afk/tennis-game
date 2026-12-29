@@ -13,15 +13,15 @@ function racket(){const g=new T3.Group(),fr=mat('#16181d',{roughness:.35,metalne
  c(.0155,.0175,.2,mat('#f2f2ee',{roughness:.8}),.02);c(.013,.0155,.06,fr,.15);for(const s of[-1,1]){const t=c(.0085,.0095,.17,fr,.255,s*.037);t.rotation.z+=s*.42}
  const h=add(new T3.TorusGeometry(.132,.0105,10,44),fr,.468,0,0,g);h.scale.x=1.27;const h2=add(new T3.TorusGeometry(.132,.0108,8,18,1.2),ac,.468,0,0,g);h2.scale.x=1.27;h2.rotation.z=-.6;
  const st=paint(128,128,(x,w)=>{x.clearRect(0,0,w,w);x.strokeStyle='#f6f4e4';x.lineWidth=1.5;for(let i=4;i<w;i+=8){x.beginPath();x.moveTo(i,0);x.lineTo(i,w);x.moveTo(0,i);x.lineTo(w,i);x.stroke()}});const s=add(new T3.CircleGeometry(.13,32),new T3.MeshBasicMaterial({map:st,transparent:true,side:T3.DoubleSide,alphaTest:.12}),.468,0,0,g,true);s.scale.x=1.27;return g}
-function person(P,dir,white){const i=P.id,H=HM[i],k=P.look,root=new T3.Group(),bones=H.b.map(n=>{const b=new T3.Bone();b.name=n;return b}),B={};H.b.forEach((n,j)=>B[n]=bones[j]);
+function person(P,dir,white){const i=P.mdl,fem=P.sex=='f',H=HM[i],k=P.look,root=new T3.Group(),bones=H.b.map(n=>{const b=new T3.Bone();b.name=n;return b}),B={};H.b.forEach((n,j)=>B[n]=bones[j]);
  for(const n of H.b){const q=PAR[n];B[n].position.copy(H.J[n]);if(q){B[n].position.sub(H.J[q]);B[q].add(B[n])}}
- const S=white?'#f6f5f0':k.shirt,O=white?'#eeece6':k.shorts,cn=tex('cloth_n.jpg',false),ao=tex('cloth_ao.jpg',false),M={skin:new T3.MeshStandardMaterial({map:tex(`p${i}_s.jpg`),roughness:.58}),tee:mat(S,{normalMap:cn,aoMap:ao,roughness:.92,side:T3.DoubleSide}),shorts:mat(O,{normalMap:cn,normalScale:new T3.Vector2(.45,.45),roughness:.88,side:T3.DoubleSide}),shoes:mat('#ffffff',{map:tex('shoe.jpg'),roughness:.6}),
+ const S=white?'#f6f5f0':k.shirt,O=white?'#eeece6':k.shorts,cn=tex(fem?'fcloth_n.jpg':'cloth_n.jpg',false),ao=tex(fem?'fcloth_ao.jpg':'cloth_ao.jpg',false),M={skin:new T3.MeshStandardMaterial({map:tex(`p${i}_s.jpg`),roughness:.58}),tee:mat(S,{normalMap:cn,aoMap:ao,roughness:.92,side:T3.DoubleSide}),shorts:mat(O,{normalMap:cn,normalScale:new T3.Vector2(.45,.45),roughness:.88,side:T3.DoubleSide}),skirt:mat(O,{roughness:.9,side:T3.DoubleSide}),shoes:mat('#ffffff',{map:tex('shoe.jpg'),roughness:.6}),
   brow:new T3.MeshStandardMaterial({color:k.hair,map:tex(`b${i}.png`),transparent:true,depthWrite:false,roughness:1}),eye:new T3.MeshStandardMaterial({map:tex('eye.jpg'),roughness:.12}),hair:new T3.MeshStandardMaterial({color:k.hair,map:tex(`h${k.ht}.png`),alphaTest:k.ht==1?.25:.42,side:T3.DoubleSide,roughness:k.ht==1?1:.72})};
- const mesh=new T3.SkinnedMesh(H.G,H.g.map(n=>M[n]));mesh.castShadow=mesh.receiveShadow=true;mesh.frustumCulled=false;root.add(B.hips,mesh);root.updateMatrixWorld(true);mesh.bind(new T3.Skeleton(bones),new T3.Matrix4());const rk=racket();root.add(rk);scene.add(root);if(dir<0)root.rotation.y=Math.PI;
+ M.bang=M.hair.clone();M.bang.map=tex('h8.png');const mesh=new T3.SkinnedMesh(H.G,H.g.map(n=>M[n]));mesh.castShadow=mesh.receiveShadow=true;mesh.frustumCulled=false;root.add(B.hips,mesh);root.updateMatrixWorld(true);mesh.bind(new T3.Skeleton(bones),new T3.Matrix4());if(k.hoop)for(const s of'LR'){const e=add(new T3.TorusGeometry(.019,.0024,8,28),mat('#e2b95a',{metalness:.85,roughness:.25}),0,0,0,B.head);e.position.copy(H.J['ear'+s]).sub(H.J.head).add(V(0,-.02,0));e.rotation.y=Math.PI/2-.35*(s=='L'?1:-1)}const rk=racket();root.add(rk);scene.add(root);if(dir<0)root.rotation.y=Math.PI;
  const J=H.J,R={},d=(a,b)=>J[b].clone().sub(J[a]);// 静止姿态的方向
  for(const s of'LR'){R['ua'+s]=d('uparm'+s,'fore'+s);R['fa'+s]=d('fore'+s,'hand'+s);R['ax'+s]=V(0,0,0).crossVectors(R['ua'+s],V(0,0,1)).normalize();R['hf'+s]=J['kn2'+s].clone().add(J['kn5'+s]).multiplyScalar(.5).sub(J['hand'+s]).normalize();R['hh'+s]=d('kn5'+s,'kn2'+s).normalize().multiplyScalar(.86).addScaledVector(R['hf'+s],.5).normalize();R['pm'+s]=d('hand'+s,'palm'+s);
   R['th'+s]=d('thigh'+s,'shin'+s);R['sh'+s]=d('shin'+s,'foot'+s)}
- return{P,H,J,R,B,M,mesh,root,rk,dir,pos:V(0,0,0),vel:V(0,0,0),tgt:null,run:0,ph:Math.random()*6,cur:null,side:1,st:1,stretch:0,stroke:null,hop:0,W:{},k:J.head.y/1.6}}
+ return{P,H,J,R,B,M,mesh,root,rk,dir,pos:V(0,0,0),vel:V(0,0,0),tgt:null,run:0,ph:Math.random()*6,cur:null,side:1,st:1,stretch:0,stroke:null,hop:0,W:{},k:clamp(J.head.y/1.6,.9,1.06)}}
 
 /* ----- 动作关键帧。坐标系：[右, 上, 前]（米），右手持拍；hy/cy 为髋/肩转角（正 = 向右后转）-----
    t=0 是击球瞬间；h 持拍手，r 拍头方向，l 左手（'2' 表示双手握拍），a/b 右脚/左脚 [右,前] */
@@ -55,7 +55,7 @@ function pose(p,dt){
  const J=p.J,R=p.R,B=p.B,W=p.W,ex=k=>1-Math.exp(-k*dt),vr=-p.vel.x*p.dir,vf=p.vel.z*p.dir,sp=Math.hypot(vr,vf);p.run=lerp(p.run,clamp((sp-.25)/2,0,1),ex(14));p.root.position.copy(p.pos);
  // 1. 取动作
  const s=p.stroke,t=s?s.t:9,act=s&&t<.78;let o=act?sample(s.k,t):RDY;const tg=flatP(o);tg[0]=o.hy;if(!p.cur)p.cur=tg.slice();const rate=act&&t>-.3&&t<.3?ex(60):ex(15);for(let i=0;i<tg.length;i++)p.cur[i]=lerp(p.cur[i],tg[i],rate);
- const c=p.cur,[hy,cy,px,ln,dp]=c,v3=i=>V(-c[i],c[i+1],c[i+2]);let h=v3(5),rd=v3(8).normalize(),l=v3(11);const fa=[c[14],c[15]],fb=[c[16],c[17]],two=c[18];
+ const c=p.cur,[hy,cy,px,ln,dp]=c,v3=i=>V(-c[i],c[i+1],c[i+2]);let h=v3(5).multiplyScalar(p.k),rd=v3(8).normalize(),l=v3(11).multiplyScalar(p.k);const fa=[c[14],c[15]],fb=[c[16],c[17]],two=c[18];
  // 2. 步伐
  const k=p.run,fr=1.25+sp*.2;p.ph=(p.ph+dt*fr)%1;const st=sp/fr*.5,ux=sp>.1?vr/sp:0,uf=sp>.1?vf/sp:0,face=clamp(Math.abs(ux)>.3||uf>.3?Math.atan2(ux,Math.max(uf,.25)):0,-1.15,1.15)*clamp((sp-1.4)/2.6,0,1)*k;
  p.face=lerp(p.face||0,face*(act&&t>-.25&&t<.3?.35:1),ex(9));const hipY=-p.face*1-hy*RAD,chY=-p.face*.62-cy*RAD,big=act&&t>-.2&&t<.35?p.stretch:0;

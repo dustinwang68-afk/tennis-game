@@ -1,6 +1,6 @@
 # 制胜分
 
-竖屏 3D 网球游戏。手机打开即玩：https://dustinwang68-afk.github.io/tennis-game/
+竖屏 3D 网球游戏：男子/女子巡回赛，250、500、1000 赛和大满贯。手机打开即玩：https://dustinwang68-afk.github.io/tennis-game/
 
 纯静态网页，无需构建。本地运行：`python3 -m http.server`，再打开 `http://localhost:8000`。
 

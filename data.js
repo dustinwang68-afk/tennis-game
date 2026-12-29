@@ -5,8 +5,19 @@ const PLAYERS=[
  {name:'马库斯·科尔',tag:'重炮发球手',img:'p1.jpg',pow:92,ctl:68,spd:76,spin:66,srv:95,bh:.6,net:.25,drop:.04,one:false,look:{hair:'#231d1b',ht:1,shirt:'#22304f',shorts:'#e9b13b',beard:.45,ring:1,smile:1}},
  {name:'埃里克·林德',tag:'发球上网型',img:'p2.jpg',pow:78,ctl:80,spd:78,spin:64,srv:87,bh:.7,net:.6,drop:.1,one:true,look:{hair:'#dcae6c',ht:2,shirt:'#2b2e38',shorts:'#58a7c9',smile:0}},
  {name:'迭戈·莫雷诺',tag:'红土强力上旋',img:'p3.jpg',pow:81,ctl:75,spd:84,spin:95,srv:70,bh:.72,net:.05,drop:.12,one:false,look:{hair:'#3d2a20',ht:2,shirt:'#7a6a5b',shorts:'#f4efe6',beard:.75,smile:1}},
- {name:'罗宾·韦',tag:'资格赛突围',img:null,pow:68,ctl:68,spd:74,spin:68,srv:66,bh:.65,net:.12,drop:.05,one:false,look:{hair:'#6b4530',ht:4,shirt:'#c8452f',shorts:'#22304f',smile:0}}];
-PLAYERS.forEach((p,i)=>p.id=i);
+ {name:'罗宾·韦',tag:'稳健底线',img:'f4.jpg',pow:72,ctl:72,spd:78,spin:72,srv:72,bh:.7,net:.15,drop:.06,one:false,look:{hair:'#6b4530',ht:4,shirt:'#c8452f',shorts:'#22304f'}},
+ {name:'奥斯卡·哈恩',tag:'平击快攻',mdl:2,img:'f5.jpg',pow:86,ctl:70,spd:76,spin:60,srv:84,bh:.72,net:.3,drop:.05,one:false,look:{hair:'#4a3326',ht:2,shirt:'#e9e4d6',shorts:'#2f6f5e'}},
+ {name:'周泽宇',tag:'切削变化',mdl:0,img:'f6.jpg',pow:70,ctl:80,spd:82,spin:70,srv:70,bh:.8,net:.35,drop:.14,one:true,look:{hair:'#1f1c1f',ht:3,shirt:'#2f7f8f',shorts:'#f4efe6'}},
+ {name:'伊莎贝尔·莫罗',tag:'全面型控制',sex:'f',mdl:10,img:'w0.jpg',pow:76,ctl:86,spd:84,spin:78,srv:76,bh:.92,net:.25,drop:.12,one:false,look:{hair:'#463129',ht:7,shirt:'#26262b',shorts:'#f2efe8',hoop:1}},
+ {name:'克莱尔·杜邦',tag:'发球上网型',sex:'f',mdl:11,img:'w1.jpg',pow:80,ctl:80,spd:78,spin:64,srv:87,bh:.74,net:.6,drop:.12,one:true,look:{hair:'#7d553c',ht:7,shirt:'#d9d0c2',shorts:'#2f6f5e',hoop:1}},
+ {name:'卢西亚·罗梅罗',tag:'红土强力上旋',sex:'f',mdl:12,img:'w2.jpg',pow:79,ctl:78,spd:90,spin:94,srv:69,bh:.76,net:.1,drop:.14,one:false,look:{hair:'#3a2822',ht:5,shirt:'#f7f5ef',shorts:'#c8452f',hoop:1}},
+ {name:'艾拉·诺瓦克',tag:'重炮进攻',sex:'f',mdl:13,img:'w3.jpg',pow:93,ctl:69,spd:79,spin:68,srv:93,bh:.74,net:.25,drop:.05,one:false,look:{hair:'#e6c083',ht:5,shirt:'#2a3350',shorts:'#58a7c9',hoop:1}},
+ {name:'阿米娜·迪亚洛',tag:'平击快攻',sex:'f',mdl:14,img:'f11.jpg',pow:88,ctl:71,spd:81,spin:62,srv:85,bh:.74,net:.3,drop:.05,one:false,look:{hair:'#1d1715',ht:5,shirt:'#f0b429',shorts:'#2b2f3a'}},
+ {name:'沈若溪',tag:'切削变化',sex:'f',mdl:15,img:'f12.jpg',pow:70,ctl:83,spd:87,spin:70,srv:68,bh:.85,net:.35,drop:.16,one:true,look:{hair:'#2a2528',ht:6,shirt:'#d9483b',shorts:'#f4efe6'}},
+ {name:'汉娜·科瓦奇',tag:'稳健底线',sex:'f',mdl:13,img:'f13.jpg',pow:73,ctl:74,spd:78,spin:71,srv:72,bh:.72,net:.15,drop:.06,one:false,look:{hair:'#6e4630',ht:5,shirt:'#3b7d69',shorts:'#e9e4d6'}}];
+PLAYERS.forEach((p,i)=>{p.id=i;p.sex=p.sex||'m';p.mdl=p.mdl??i});
+/* 可选球员与只当对手的球员 */
+const STAR={m:[0,1,2,3],f:[7,8,9,10]},POOL={m:[4,5,6],f:[11,12,13]};
 const SURF={hard:{n:'硬地',e:1,h:1,run:1,grip:13,txt:'弹跳规则，速度中等'},clay:{n:'红土',e:1.1,h:.84,run:.98,grip:8,txt:'球慢、弹得高，能滑步'},grass:{n:'草地',e:.8,h:1.1,run:.97,grip:10,txt:'球快、弹得低，切削更凶'}};
 const VEN={
  mel:{city:'墨尔本',s:'hard',inn:'#2a68a6',out:'#4a8fbe',wall:'#1b4f8a',sky:'#8fd3f0',back:'city',far:'#8fb7c9'},
@@ -15,9 +26,45 @@ const VEN={
  nyc:{city:'纽约',s:'hard',inn:'#29539a',out:'#346b50',wall:'#14264d',sky:'#141c3a',back:'city',far:'#26315c',night:true},
  sha:{city:'上海',s:'hard',inn:'#57468f',out:'#3b7d69',wall:'#3a2d6b',sky:'#f2b98c',back:'city',far:'#c98b86'},
  rom:{city:'罗马',s:'clay',inn:'#bb5a30',out:'#aa4e29',wall:'#7a2f22',sky:'#f0cf9a',back:'tree',far:'#c0a578'},
- mon:{city:'蒙特卡洛',s:'clay',inn:'#c1623c',out:'#b35634',wall:'#1f5f86',sky:'#9adcf0',back:'sea',far:'#7fa9a0'}};
-const EVENTS=[{v:'mel',t:'大满贯',pts:2000},{v:'par',t:'大满贯',pts:2000},{v:'lon',t:'大满贯',pts:2000},{v:'nyc',t:'大满贯',pts:2000},{v:'mon',t:'大师赛',pts:1000},{v:'rom',t:'大师赛',pts:1000},{v:'sha',t:'大师赛',pts:1000}];
-const ROUNDS=e=>e.pts>1000?['十六强','四分之一决赛','半决赛','决赛']:['四分之一决赛','半决赛','决赛'];
+ mon:{city:'蒙特卡洛',s:'clay',inn:'#c1623c',out:'#b35634',wall:'#1f5f86',sky:'#9adcf0',back:'sea',far:'#7fa9a0'},
+ idw:{city:'印第安维尔斯',s:'hard',inn:'#4a4a94',out:'#3f8a5c',wall:'#2f5d4a',sky:'#a8d4ea',back:'tree'},
+ mia:{city:'迈阿密',s:'hard',inn:'#2f5fa8',out:'#3d8f6a',wall:'#1f5a7a',sky:'#9fdcf0',back:'tree'},
+ mad:{city:'马德里',s:'clay',inn:'#bd5c32',out:'#aa4f2a',wall:'#5a2230',sky:'#d9cfe0',back:'city'},
+ cin:{city:'辛辛那提',s:'hard',inn:'#2d61a8',out:'#4b86bd',wall:'#1c3f73',sky:'#b5d8ea',back:'tree'},
+ rot:{city:'鹿特丹',s:'hard',inn:'#2a5f9e',out:'#23466f',wall:'#17233f',sky:'#0c1018',back:'city',night:true,indoor:true},
+ dub:{city:'迪拜',s:'hard',inn:'#2e6fb0',out:'#3f8f74',wall:'#7a5a34',sky:'#1a2038',back:'city',night:true},
+ bar:{city:'巴塞罗那',s:'clay',inn:'#c25f36',out:'#b2532d',wall:'#2a4d7a',sky:'#a9daf0',back:'tree'},
+ hal:{city:'哈雷',s:'grass',inn:'#5c9148',out:'#4b7d3c',wall:'#1f4a36',sky:'#cfe0e4',back:'tree'},
+ pek:{city:'北京',s:'hard',inn:'#3a5fa0',out:'#3f7f63',wall:'#7a2a24',sky:'#d8dfe4',back:'city'},
+ tyo:{city:'东京',s:'hard',inn:'#2f5f9a',out:'#3f7f72',wall:'#27355c',sky:'#cfe0ea',back:'city'},
+ bas:{city:'巴塞尔',s:'hard',inn:'#8a3f56',out:'#5a2a40',wall:'#2a1620',sky:'#0e0c12',back:'city',night:true,indoor:true},
+ hkg:{city:'香港',s:'hard',inn:'#2c6aa0',out:'#3c8a68',wall:'#274a5c',sky:'#bcd9e4',back:'city'},
+ akl:{city:'奥克兰',s:'hard',inn:'#2f73b0',out:'#4a9a80',wall:'#1f4f63',sky:'#a5d8ee',back:'tree'},
+ mar:{city:'马拉喀什',s:'clay',inn:'#c7673c',out:'#b85a33',wall:'#8a4a2a',sky:'#f0dcae',back:'tree'},
+ gen:{city:'日内瓦',s:'clay',inn:'#bb5a32',out:'#a94f2b',wall:'#3a4f5c',sky:'#bfe0ea',back:'tree'},
+ stu:{city:'斯图加特',s:'grass',inn:'#619549',out:'#4f823e',wall:'#274f3a',sky:'#c4dfea',back:'tree'},
+ cdu:{city:'成都',s:'hard',inn:'#355f9c',out:'#4b8a6c',wall:'#5a3a2a',sky:'#d5dcdc',back:'city'},
+ sto:{city:'斯德哥尔摩',s:'hard',inn:'#2a659c',out:'#1f4668',wall:'#14263a',sky:'#0b1016',back:'city',night:true,indoor:true},
+ doh:{city:'多哈',s:'hard',inn:'#6a3560',out:'#8a5a80',wall:'#4a1f3f',sky:'#1c1a30',back:'city',night:true},
+ wuh:{city:'武汉',s:'hard',inn:'#2f62a6',out:'#3f86b8',wall:'#7a3a2a',sky:'#dfe3e2',back:'city'},
+ bri:{city:'布里斯班',s:'hard',inn:'#2a6fb4',out:'#4a9cc8',wall:'#17508a',sky:'#8fd4f2',back:'tree'},
+ chs:{city:'查尔斯顿',s:'clay',inn:'#4a7a5a',out:'#3f6b4e',wall:'#244a3a',sky:'#b5dcea',back:'tree'},
+ sti:{city:'斯图加特',s:'clay',inn:'#bd5b33',out:'#a84f2b',wall:'#1c1c24',sky:'#0d0d12',back:'tree',night:true,indoor:true},
+ ber:{city:'柏林',s:'grass',inn:'#5a9046',out:'#4a7c3b',wall:'#23423a',sky:'#cadbe2',back:'tree'},
+ nin:{city:'宁波',s:'hard',inn:'#33629f',out:'#44876f',wall:'#2a4a5e',sky:'#c9dde4',back:'city'},
+ hob:{city:'霍巴特',s:'hard',inn:'#2d6cac',out:'#4c98b4',wall:'#1d4a68',sky:'#a9d6ea',back:'tree'},
+ bog:{city:'波哥大',s:'clay',inn:'#b9562f',out:'#a84c29',wall:'#2f5a3a',sky:'#b9d9e6',back:'tree'},
+ rab:{city:'拉巴特',s:'clay',inn:'#c8693d',out:'#b85c34',wall:'#7a3f28',sky:'#efe0b8',back:'tree'},
+ not:{city:'诺丁汉',s:'grass',inn:'#5f9448',out:'#4e803d',wall:'#2a4a3a',sky:'#c9d6da',back:'tree'},
+ sel:{city:'首尔',s:'hard',inn:'#2f5fa0',out:'#3f806c',wall:'#3a3a5e',sky:'#cfdce4',back:'city'},
+ can:{city:'广州',s:'hard',inn:'#30669f',out:'#42896c',wall:'#7a3230',sky:'#dce2de',back:'city'}};
+VEN.sti.city='斯图加特';VEN.lon.back='tree';
+/* 级别：r 轮数，lo/hi 首轮到决赛的对手强度，cap 看台大小 */
+const LV={gs:{n:'大满贯',s:'大满贯',pts:2000,r:5,lo:.36,hi:.58,cap:15},m:{n:'1000 赛',s:'1000',pts:1000,r:4,lo:.3,hi:.47,cap:11},h:{n:'500 赛',s:'500',pts:500,r:3,lo:.24,hi:.38,cap:8},q:{n:'250 赛',s:'250',pts:250,r:3,lo:.19,hi:.31,cap:5}};
+/* 城市与级别参考 2026 年男子、女子巡回赛 */
+const TOUR={m:{gs:'mel par lon nyc',m:'idw mia mon mad rom cin sha',h:'rot dub bar hal pek tyo bas',q:'hkg akl mar gen stu cdu sto'},f:{gs:'mel par lon nyc',m:'doh dub idw mad rom pek wuh',h:'bri chs sti ber tyo nin',q:'hob akl bog rab not sel can'}};
+const evKey=(x,l,v)=>x+'-'+l+'-'+v,PART=[.03,.05,.1,.2,.4,.65,1];
+const RNAME=['三十二强','十六强','四分之一决赛','半决赛','决赛'],ROUNDS=l=>RNAME.slice(5-LV[l].r);
 const FMT={bo3:'三盘两胜',one:'一盘定胜负',tb:'抢十'};
 const PACE=[{n:'慢',k:.66},{n:'标准',k:.86},{n:'快',k:1.05}];
 const DIFF=[{n:'轻松',win:1.45,ai:-.18},{n:'标准',win:1.1,ai:0},{n:'硬核',win:.85,ai:.15}];
@@ -29,8 +76,8 @@ const SHOT={
  slice:{n:'切削',G:7.6,T:1.5,fast:.3,e:.5,h:.72,net:.33,err:.8},
  drop:{n:'小球',G:8.6,T:1.5,fast:.1,e:.42,h:.36,net:.32,err:1},
  lob:{n:'高吊',G:10.5,T:2.15,fast:.15,e:.74,h:.6,net:.4,err:.9},
- volley:{n:'截击',G:8.6,T:1.2,fast:.36,e:.52,h:.7,net:.36,err:.95},
- smash:{n:'高压',G:9.8,T:.98,fast:.36,e:.76,h:.9,net:.34,err:1}};
+ volley:{n:'截击',G:8.6,T:1.08,fast:.38,e:.52,h:.7,net:.36,err:.95},
+ smash:{n:'高压',G:9.8,T:.76,fast:.28,e:.72,h:.96,net:.34,err:1}};
 const SERVE={
  flat:{n:'平击',G:9.8,T:.8,fast:.3,e:.72,h:.88,ax:0,side:0,sig:[.13,.52]},
  slice:{n:'侧旋',G:10.5,T:.92,fast:.3,e:.56,h:.8,ax:4.6,side:1.6,sig:[.12,.34]},
