@@ -1,0 +1,13 @@
+# 制胜分
+
+竖屏 3D 网球游戏。手机打开即玩：https://dustinwang68-afk.github.io/tennis-game/
+
+纯静态网页，无需构建。本地运行：`python3 -m http.server`，再打开 `http://localhost:8000`。
+
+- `data.js`：球员、场地、赛事、球路、球速和计分（调数值主要改这里）
+- `world.js`：球场与看台
+- `people.js`：球员骨骼与击球动作
+- `game.js`：物理、操作和电脑对手
+- `ui.js`：界面与赛事进程
+
+素材授权见 `CREDITS.txt`。

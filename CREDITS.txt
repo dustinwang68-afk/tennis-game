@@ -1,0 +1,2 @@
+Human body, skins, clothing, hair and rig: MakeHuman / MPFB2 (makehumancommunity.org), CC0 1.0.
+three.js r160: MIT License.

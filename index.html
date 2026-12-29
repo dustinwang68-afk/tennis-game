@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<title>制胜分</title>
+<meta name="claude:search" content="竖屏 3D 网球游戏。选择四位球员之一，参加大满贯和大师赛，在硬地、红土、草地上打三盘两胜的正式比赛。按住抛球、滑动击球，可用上旋、平击、切削、小球、高吊、截击和高压。Portrait 3D tennis game with swipe controls, tournaments and full scoring, similar in genre to mobile tennis games.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-180.png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#123c33">
+<style>
+:root{color-scheme:light;--clay:#c4552d;--pine:#123c33;--chalk:#fffaf0;--ball:#dcf23c;--sand:#ecdfcb}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{background:#a9d3dc;color:var(--pine);font:16px/1.5 "PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--ball);outline-offset:2px}
+[hidden]{display:none!important}
+#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+.num{font-family:"DIN Condensed","Barlow Condensed","Roboto Condensed","Arial Narrow",sans-serif;font-variant-numeric:tabular-nums;font-weight:700;font-style:normal}
+.go{width:100%;min-height:54px;border-radius:14px;background:var(--clay);color:#fff;font-weight:800;font-size:19px}
+.alt{width:100%;min-height:48px;border-radius:14px;background:var(--sand);font-weight:700}
+.note{margin:8px 0 0;font-size:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<canvas id="c" aria-label="网球场"></canvas>
+<p id="load" style="z-index:3;color:#fff;text-shadow:0 1px 6px #000;position:fixed;inset:45% 0 auto;text-align:center;font-weight:800">正在加载球员…</p>
+
+<style>
+#hud{position:fixed;inset:0;pointer-events:none;max-width:620px;margin:auto}
+#sb{position:absolute;left:16px;top:12px;background:#0e2b25d9;color:var(--chalk);border-radius:6px;overflow:hidden}
+#sb>div{display:grid;grid-template-columns:16px 74px auto 46px;align-items:center;height:34px;font-size:15px}
+#sb>div+div{border-top:1px solid #ffffff2e}
+#sb i{width:8px;height:8px;border-radius:50%;background:var(--ball);justify-self:end;visibility:hidden}
+#sb .srv i{visibility:visible}#sb span{padding-left:7px;white-space:nowrap;overflow:hidden}
+#sb div div{display:flex}#sb em{width:24px;text-align:center;font-size:19px;opacity:.6}#sb .w,#sb .now{opacity:1}#sb .now{color:var(--ball)}
+#sb>div>b{background:var(--chalk);color:var(--pine);height:100%;display:grid;place-items:center;font-size:21px;white-space:nowrap}
+#tools{position:absolute;right:16px;top:14px;display:flex;gap:8px;pointer-events:auto}
+#tools button{width:44px;height:44px;border-radius:50%;background:var(--pine);color:var(--chalk);display:grid;place-items:center}
+#tools svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#msg{position:absolute;left:0;right:0;top:18%;text-align:center;font-size:40px;font-weight:800;line-height:1.1;color:var(--chalk);text-shadow:0 2px 0 var(--pine),0 0 14px #123c33b3;opacity:0;transition:opacity .15s}
+#msg small{display:block;font-size:18px;font-weight:700;margin-top:6px}#msg.on{opacity:1}#msg.low{top:46%}#msg.low small{font-size:20px;color:#b9f7a8}
+#prob{position:fixed;left:0;top:0;padding:3px 9px;border-radius:7px;color:#10241f;font-size:15px;line-height:1.3;white-space:nowrap}
+#hud{max-width:none!important}
+#tip{position:absolute;left:0;right:0;bottom:92px;text-align:center;font-size:16px;font-weight:700;color:var(--chalk);text-shadow:0 1px 5px #000a}
+#bot{position:absolute;left:16px;right:16px;bottom:12px;pointer-events:auto}
+#st{height:7px;border-radius:4px;background:#123c3380;overflow:hidden;margin:0 0 9px}#st i{display:block;height:100%;background:var(--ball);transform-origin:left}
+#kinds{display:grid;background:#0e2b25b8;border-radius:12px;padding:4px}
+#kinds button{background:none;color:var(--chalk);height:44px;border-radius:9px;font-size:15px;font-weight:700;padding:0;white-space:nowrap;touch-action:none}
+#kinds [aria-pressed=true]{background:var(--ball);color:var(--pine)}
+</style>
+<div id="hud" hidden>
+  <div id="sb"><div id="r0"><i></i><span id="n0"></span><div id="g0"></div><b class="num" id="s0">0</b></div><div id="r1"><i></i><span id="n1"></span><div id="g1"></div><b class="num" id="s1">0</b></div></div>
+  <div id="tools"><button id="mute" aria-label="声音开关"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path id="wave" d="M17 8.5a5 5 0 0 1 0 7"/></svg></button><button id="pause" aria-label="暂停"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button></div>
+  <div id="msg" role="status"></div><div id="tip"></div><b id="prob" hidden></b>
+  <div id="bot"><div id="st" aria-label="体力"><i></i></div><div id="kinds"></div></div>
+</div>
+
+<style>
+#home{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;max-width:520px;margin:auto;padding:20px 16px 18px;overflow:auto;pointer-events:none}
+#home header{display:flex;justify-content:space-between;align-items:flex-start}
+#home h1{margin:0;font-size:46px;line-height:1.05;font-weight:900;color:var(--chalk);text-shadow:0 3px 0 var(--pine)}#tt{font-weight:800;color:var(--chalk);text-shadow:0 1px 4px #0008}
+.sheet{background:var(--chalk);border-radius:18px;padding:14px;pointer-events:auto}
+#who{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
+#who button{padding:0;border-radius:12px;overflow:hidden;background:none;border:3px solid transparent;aspect-ratio:1}#who img{width:100%;height:100%;display:block;object-fit:cover}
+#who [aria-pressed=true]{border-color:var(--clay)}
+#pn{margin:0;font-size:22px;line-height:1.2}#pt{margin:0 0 6px;font-size:14px}
+#bars{display:grid;grid-template-columns:1fr 1fr;gap:3px 16px;margin-bottom:12px;font-size:14px}
+#bars div{display:grid;grid-template-columns:30px 1fr 20px;gap:7px;align-items:center}#bars i{height:7px;background:var(--sand);border-radius:4px;overflow:hidden}#bars b{display:block;height:100%;background:var(--pine)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}#resume{margin-bottom:8px;background:var(--pine);color:var(--chalk);font-size:15px}
+.page{position:fixed;inset:0;overflow:auto;background:var(--chalk)}
+.page>div{max-width:520px;margin:auto;padding:14px 16px 28px;min-height:100%;display:flex;flex-direction:column}
+.page h2{margin:0;font-size:32px;line-height:1.15}.page h3{margin:20px 0 8px;font-size:20px}.page label{display:block;font-weight:700;margin:14px 0 6px;font-size:15px}
+.back{align-self:flex-start;background:none;min-height:44px;padding:0 12px 0 0;font-weight:700}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--sand);border-radius:12px;padding:4px}.seg button{background:none;min-height:44px;border-radius:9px;font-weight:700;font-size:15px;padding:0 2px}
+.seg [aria-pressed=true]{background:var(--pine);color:var(--chalk)}
+.ev{display:grid;grid-template-columns:52px 1fr auto;gap:12px;align-items:center;width:100%;text-align:left;background:none;padding:9px 0;border-top:1px solid var(--sand)}
+.ev i{height:62px;background:var(--b);border-radius:7px;display:grid;place-items:center}.ev i::after,.vens i::after{content:"";width:46%;height:72%;background:linear-gradient(#fff,#fff) center/100% 2px no-repeat var(--a);border:2px solid #fff}
+.ev b{display:block;font-size:19px;line-height:1.3}.ev small,.rd small{font-size:14px;display:block}.ev em,.rd em{font-style:normal;font-weight:700;color:var(--clay)}
+.vens{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.vens button{background:none;padding:0 0 4px;border-radius:9px;font-size:14px;font-weight:700}.vens i{height:64px;background:var(--b);border-radius:7px;display:grid;place-items:center;margin-bottom:3px}.vens [aria-pressed=true] i{outline:3px solid var(--clay);outline-offset:2px}
+.rd{display:grid;grid-template-columns:56px 1fr auto;gap:12px;align-items:center;padding:9px 0;border-top:1px solid var(--sand)}.rd img,.ph{width:56px;height:56px;border-radius:50%;object-fit:cover}.ph{display:grid;place-items:center;background:var(--sand);font-weight:800;font-size:20px}
+.rd.cur b{color:var(--clay);font-size:20px}.rd.done{opacity:.6}.push{margin-top:auto;padding-top:20px}
+#guide dt{font-weight:800;font-size:18px;margin-top:12px;color:var(--clay)}#guide dd{margin:0}
+#over{position:fixed;inset:0;background:#123c33d9;display:grid;place-items:center;padding:18px;overflow:auto}
+#over>div{background:var(--chalk);border-radius:18px;padding:22px 20px 14px;width:100%;max-width:380px;text-align:center}#over h2{margin:0;font-size:30px;line-height:1.15}#fs{font-size:46px;line-height:1.2;color:var(--clay);white-space:pre-wrap}
+#stats{margin:4px 0 14px}#stats div{display:grid;grid-template-columns:1fr auto 1fr;border-top:1px solid var(--sand);padding:3px 0}#stats b{font-size:20px}#home2{background:none;min-height:46px;font-weight:700;width:100%}
+@media(min-width:801px){#home{margin:0;margin-left:52%;justify-content:center;gap:20px}}
+</style>
+<div id="home"><header><h1>制胜分</h1><span id="tt"></span></header>
+  <div class="sheet"><div id="who"></div><h2 id="pn"></h2><p id="pt"></p><div id="bars"></div>
+    <button class="alt" id="resume" hidden></button><button class="go" id="toEvents">参加赛事</button><div class="two"><button class="alt" id="toQuick">快速比赛</button><button class="alt" id="toGuide">技巧手册</button></div></div></div>
+<div id="events" class="page" hidden><div><button class="back">‹ 返回</button><h2>选择赛事</h2><div id="evb"></div></div></div>
+<div id="quick" class="page" hidden><div><button class="back">‹ 返回</button><h2>快速比赛</h2><div id="qb"></div><div class="push"><button class="go" id="go">上场</button></div></div></div>
+<div id="next" class="page" hidden><div><button class="back">‹ 返回</button><h2 id="nh"></h2><p class="note" id="nf"></p><div id="nb" style="margin-top:14px"></div><div class="push"><button class="go" id="play"></button></div></div></div>
+<div id="guide" class="page" hidden><div><button class="back">‹ 返回</button><h2>技巧手册</h2><button class="go" id="toDemo" style="margin-top:12px">看动作演示</button>
+  <h3>基本操作</h3><dl style="margin:0"><dt>击球时机</dt><dd>脚下的圈收到最小、变绿时滑动。太早会把球拉偏，太晚打不上力。</dd><dt>力量</dt><dd>慢慢瞄准是中等力量；松手前快甩一下就是重击，球更快，也更容易失误。</dd><dt>落点预览</dt><dd>滑动时会画出弹道和落点圈，并显示界内概率。圈越大越没把握：绿色稳，黄色有风险，红色很可能失误。想更稳，就早点到位、打准时机、少发点力。</dd><dt>跑位</dt><dd>点击球场跑过去。球在持拍手一侧是正手，另一侧是反手。点到来球左边，就能侧身用正手进攻。</dd></dl>
+  <label style="display:flex;gap:10px;align-items:center;min-height:44px"><input type="checkbox" id="assist" style="width:22px;height:22px;accent-color:var(--clay)">自动追球（自己点击跑得更快）</label>
+  <h3>底线</h3><dl style="margin:0"><dt>上旋</dt><dd>过网高、落地弹得高，最稳。相持时用它压深对手反手。</dd><dt>平击</dt><dd>又快又平，容易下网。站稳了、球在腰部高度时再用。</dd><dt>切削</dt><dd>落地低滑，草地上更明显。被拉开时用它争取时间。</dd><dt>斜线与直线</dt><dd>球网中间低、两边高，斜线更安全；直线适合对手跑开后突然变线。</dd></dl>
+  <h3>变化与网前</h3><dl style="margin:0"><dt>小球</dt><dd>对手退到底线后面时用。自己站得越靠后，越容易失误。</dd><dt>高吊</dt><dd>对手上网时，从他头顶越过去。</dd><dt>截击</dt><dd>打出又深又快的球后点击网前，在球落地前拦下来。</dd><dt>高压</dt><dd>在网前遇到高球，会自动扣杀。</dd></dl>
+  <h3>发球</h3><dl style="margin:0"><dt>平击发球</dt><dd>最快，瞄准外角或中线附近争取 ACE。</dd><dt>侧旋发球</dt><dd>向外拐，把对手拉出场外。</dd><dt>上旋发球</dt><dd>下坠快、弹得高，最适合二发。</dd></dl></div></div>
+<style>#demo{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:12px 16px 18px;pointer-events:none;max-width:560px;margin:auto}#demo>*{pointer-events:auto}#demo .back{color:#fff;text-shadow:0 1px 5px #000a}#dl{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}#dl button{background:var(--sand);border-radius:9px;min-height:44px;font-weight:700;font-size:15px;padding:0}#dl [aria-pressed=true]{background:var(--pine);color:var(--chalk)}#demo .sheet>div:first-child{display:flex;justify-content:space-between;gap:10px;align-items:center;font-size:15px}#dv{background:none;color:var(--clay);font-weight:800;min-height:44px;flex:none}#pl{display:block;text-align:left;font-weight:700;font-size:15px;margin-bottom:4px}</style>
+<div id="demo" hidden><button class="back">‹ 返回</button><div class="sheet"><div><span id="dt"></span><button id="dv"></button></div><div id="dl"></div></div></div>
+<div id="over" hidden><div><h2 id="ot"></h2><div id="fs" class="num"></div><div id="stats"></div><label id="pl">球速</label><div class="seg" id="pace"><button data-v="0">慢</button><button data-v="1">标准</button><button data-v="2">快</button></div><button class="go" id="again" style="margin-top:12px"></button><button id="home2">回到首页</button></div></div>
+
+<script src="three.min.js"></script><script src="data.js"></script><script src="world.js"></script><script src="people.js"></script><script src="game.js"></script><script src="ui.js"></script>
+</body></html>
