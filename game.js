@@ -62,17 +62,22 @@ function award(w,why){if(g.mode!='rally')return;g.mode='dead';g.t=0;const s=g.st
 function faultServe(why){if(g.fault){return award(1-g.serve,'双误')}g.fault=1;g.mode='refault';g.t=0;g.hawk=close();say(why,'二发',1)}
 
 /* 先定落点，再反推弹道。o.S 为球路参数 */
+/* 一发：先定球速（男子 190 以上，女子 150 以上），再算这个速度下要打多深才过网。打浅了下网，打深了出底线 */
+const SPD={m:[182,34],f:[145,32]},SKF={flat:1,slice:.97,kick:.94},DEEP=6.2;
+function fastServe(p0,x,z,pw,kind){const G=SERVE[kind].G,sg=Math.sign(z),[b,k]=SPD[cfg.sex]||SPD.m;let v=(b+k*pw)*SKF[kind]/3.6;
+ const over=(d,v)=>{const D=Math.hypot(x-p0.x,d+Math.abs(p0.z)),t=D/v,f=Math.abs(p0.z)/(Math.abs(p0.z)+d);return p0.y*(1-f)+.105*f+.5*G*t*t*f*(1-f)-netH(lerp(p0.x,x,f))-.05};
+ let d=Math.min(Math.abs(z),DEEP);for(;;){let q=d;while(q<DEEP&&over(q,v)<.07)q+=.04;if(over(q,v)>=.07){d=Math.min(q,DEEP);break}v*=.985}let m=d;while(m>3&&over(m,v)>0)m-=.05;return{x,z:sg*d,v,min:m}}
 function solve(p0,tx,tz,o){const S=o.S,G=S.G*(o.spin||1),dist=Math.hypot(tx-p0.x,tz-p0.z),f=clamp(p0.z/(p0.z-tz),.03,.97);
- let t=o.serve?S.T-S.fast*o.pw:(S.T-S.fast*o.pw)*(.42+.58*dist/22);t*=cfg.sex=='f'?(o.serve?1.1:1.05):1;const need=netH(lerp(p0.x,tx,f))+.12+o.margin+(o.kind=='lob'?2.7:0),base=p0.y*(1-f),tc=Math.sqrt(Math.max(.01,2*(need-base)/(G*f*(1-f))));
+ let t=o.serve?S.T-S.fast*o.pw:(S.T-S.fast*o.pw)*(.42+.58*dist/22);t*=cfg.sex=='f'?(o.serve?1.1:1.05):1;if(o.v){const ax=(S.ax||0)*(o.by?1:-1);t=dist/o.v;return{t,G,ax,v:V((tx-p0.x)/t-.5*ax*t,(-p0.y+.105+.5*G*t*t)/t,(tz-p0.z)/t)}}const need=netH(lerp(p0.x,tx,f))+.12+o.margin+(o.kind=='lob'?2.7:0),base=p0.y*(1-f),tc=Math.sqrt(Math.max(.01,2*(need-base)/(G*f*(1-f))));
  t=clamp(o.margin<0?tc:Math.max(t,tc),.34,3.2);const ax=(S.ax||0)*(o.by?1:-1);return{t,G,ax,v:V((tx-p0.x)/t-.5*ax*t,(-p0.y+.105+.5*G*t*t)/t,(tz-p0.z)/t)}}
 function launch(p0,tx,tz,o){const S=o.S,{t,G,ax,v}=solve(p0,tx,tz,o);
- ball.p.copy(p0);ball.G=G;ball.S=S;ball.ax=ax;ball.sd=(S.side||0)*(o.by?1:-1);ball.v.copy(v);ball.b=0;ball.by=o.by;ball.srv=!!o.serve;ball.live=true;ball.over=false;hist.length=0;g.rec=[];g.call=null;
- g.top=ball.v.length()*3.6;if(!o.by)g.st.top=Math.max(g.st.top,g.top);snd.hit(o.pw,o.kind);who(1-o.by).react=o.by?.16:lerp(.42,.2,cfg.skill)+rnd(0,.07);who(1-o.by).pd=9;who(1-o.by).hop=1;
+ ball.p.copy(p0);ball.G=G;ball.S=S;ball.ax=ax;ball.sd=(S.side||0)*(o.by?1:-1);ball.v.copy(v);ball.b=0;ball.by=o.by;ball.srv=!!o.serve;ball.fast=!!o.v;ball.live=true;ball.over=false;hist.length=0;g.rec=[];g.call=null;
+ g.top=ball.v.length()*3.6;if(!o.by)g.st.top=Math.max(g.st.top,g.top);snd.hit(o.pw,o.kind);who(1-o.by).react=o.by?.16:lerp(.42,.2,cfg.skill)+rnd(0,.07);who(1-o.by).pd=9;if(o.v&&!o.by)ai.react=lerp(.2,.23,cfg.skill)+rnd(0,.06);/* 接一发靠预判，启动更早 */who(1-o.by).hop=1;
  if(o.by)g.pend=g.plan=null;else g.aplan=null}
 function stepBall(b,dt){const pz=b.p.z,py=b.p.y;b.p.x+=b.v.x*dt+.5*b.ax*dt*dt;b.v.x+=b.ax*dt;b.p.z+=b.v.z*dt;b.p.y+=b.v.y*dt-.5*b.G*dt*dt;b.v.y-=b.G*dt;let ev=null;
  if(pz*b.p.z<=0&&pz!==b.p.z){const y=lerp(py,b.p.y,pz/(pz-b.p.z));if(y<netH(b.p.x)+.05&&Math.abs(b.p.x)<6.3)ev='net'}
- if(b.p.y<.105&&b.v.y<0){b.p.y=.105;const S=b.S,f=b.b?1:0;b.b++;b.v.y*=-(f?.6:Math.min(.93,S.e*surf.e));const h=f?.7:Math.min(.97,S.h*surf.h);b.v.x=b.v.x*h+(f?0:b.sd||0);b.v.z*=h;b.G=9.8;b.ax=0;ev=ev||'bounce'}return ev}
-function predict(p,spd,delay=0){const b={p:ball.p.clone(),v:ball.v.clone(),G:ball.G,S:ball.S,b:ball.b,ax:ball.ax,sd:ball.sd};let best=null,bc=1e9,first=null;const sg=-p.dir,near=p.pos.z*sg<7.8,front=p.pos.z*sg<9;let apex=ball.p.y;
+ if(b.p.y<.105&&b.v.y<0){if(py>.105){const u=(b.p.y-.105)/(b.p.y-py)*dt;b.p.x-=b.v.x*u;b.p.z-=b.v.z*u}b.p.y=.105;const S=b.S,f=b.b?1:0;b.b++;b.v.y*=-(f?.6:Math.min(.93,S.e*surf.e));const h=f?.7:Math.min(.97,S.h*surf.h)*(b.fast?.64:1);b.v.x=b.v.x*h+(f?0:b.sd||0);b.v.z*=h;b.G=9.8;b.ax=0;ev=ev||'bounce'}return ev}
+function predict(p,spd,delay=0){const b={p:ball.p.clone(),v:ball.v.clone(),G:ball.G,S:ball.S,b:ball.b,ax:ball.ax,sd:ball.sd,fast:ball.fast};let best=null,bc=1e9,first=null;const sg=-p.dir,near=p.pos.z*sg<7.8,front=p.pos.z*sg<9;let apex=ball.p.y;
  for(let t=0;t<4.4;t+=1/60){stepBall(b,1/60);if(b.b==1&&!first)first=b.p.clone();if(b.b>1)break;const z=b.p.z*sg;if(z<.5||z>17)continue;const vol=b.b==0;apex=Math.max(apex,b.p.y);
   if(front&&!ball.srv&&b.v.y<0&&apex>2.7&&b.p.y>2.15&&b.p.y<2.85&&z>1&&z<10){const d=Math.max(0,Math.hypot(b.p.x-p.pos.x,b.p.z-p.pos.z)-.5),late=d/spd+delay-t,c=Math.max(0,late)*12+Math.abs(b.p.y-2.55)*.5-1.4+t*.2;if(c<bc){bc=c;best={p:b.p.clone(),t:g.time+t,vol,late,smash:true}}continue}
   if(vol&&(ball.srv||!near||z>7.8||z<1.2))continue;if(b.p.y>(vol?2.6:2.2))continue;
@@ -99,25 +104,27 @@ function hitBy(p,i,shot){const b0=ball.p.clone(),rel=(b0.x-p.pos.x)*-p.dir;if(Ma
 const ray=new T3.Raycaster(),gp=new T3.Plane(V(0,1,0),0),nd=new T3.Vector2();
 function toGround(sx,sy){nd.set(sx/innerWidth*2-1,1-sy/innerHeight*2);ray.setFromCamera(nd,cam);return ray.ray.intersectPlane(gp,V(0,0,0))}
 function aimFrom(dx,dy,dt){const H=innerHeight,len=Math.hypot(dx,dy),frac=clamp(len/(H*TUNE.swipeFull),0,1.08),pw=TUNE.basePw+(1-TUNE.basePw)*clamp((len/H/Math.max(dt,.04)-.6)/TUNE.swipeFast,0,1),serve=g.mode=='ready'||g.mode=='toss';
- const depth=serve?lerp(4.7,6.1,clamp(frac,0,1)):g.kind=='drop'?lerp(1.8,4.6,clamp(frac,0,1)):g.kind=='lob'?lerp(7,11.2,clamp(frac,0,1)):lerp(2.2,11.1,clamp((frac-.12)/.88,0,1.03));
+ const depth=serve?(g.fault?lerp(4.7,6.1,clamp(frac,0,1)):lerp(5.4,DEEP,clamp(frac*1.25,0,1))):g.kind=='drop'?lerp(1.8,4.6,clamp(frac,0,1)):g.kind=='lob'?lerp(7,11.2,clamp(frac,0,1)):lerp(2.2,11.1,clamp((frac-.12)/.88,0,1.03));
  const s=V(me.pos.x,0,me.pos.z).project(cam),ox=(s.x+1)/2*innerWidth,oy=(1-s.y)/2*H,vy=Math.min(dy,-Math.abs(dx)*.3-1),n=Math.hypot(dx,vy),a=toGround(ox,oy),b=toGround(ox+dx/n*40,oy+vy/n*40);let x=0;if(a&&b)x=a.x+(b.x-a.x)*((-depth-a.z)/(b.z-a.z||-1));
- if(serve){const d=deuce()?-1:1;x=d*clamp(x*d,.18,W-.16)}else if(Math.abs(x)<W+1.6)x=clamp(x,-W+.35,W-.35);else x=Math.sign(x)*(W-.12);return{x,z:-depth,pw}}
+ if(serve){const d=deuce()?-1:1;x=d*clamp(x*d,.04,W+.03)}else if(Math.abs(x)<W+1.6)x=clamp(x,-W+.35,W-.35);else x=Math.sign(x)*(W-.12);return{x,z:-depth,pw}}
+const SG=[.68,.85];// 一发的横向、纵向散布系数
 const tossY=t=>1.35+4.355*t-3.51*t*t;
 function toss(){if(g.mode!='ready'||g.serve||g.set<.3)return;g.mode='toss';g.t=0;g.sv=null;netBtn();me.side=1;me.stroke={k:'serve',T:g.time+TUNE.apex,wait:true}}
 function aiServe(){const d=deuce()?1:-1,sec=g.fault,P=ai.P,r=Math.random(),wide=d*rnd(3.1,3.8),tee=d*rnd(.35,1),body=d*rnd(1.6,2.5),bhT=d<0?wide:tee;const mx=me.pos.x*d,gap=mx>3.9?tee:mx<2.6||me.pos.z>14.4?wide:null,x=gap!=null&&Math.random()<lerp(.35,.75,cfg.skill)?gap:r<.45?bhT:r<.8?(bhT==wide?tee:wide):body;
- const kind=sec?(Math.random()<.7?'kick':'slice'):P.srv>80?(Math.random()<.65?'flat':'slice'):(Math.random()<.4?'flat':P.spin>85?'kick':'slice');const pw=clamp((sec?.35:.62)*(.45+.7*pct(ai,'srv'))*(.7+.5*cfg.skill)+rnd(-.1,.1),.1,1),S=SERVE[kind];
- g.mode='toss';g.t=0;ai.side=1;ai.stroke={k:'serve',T:g.time+TUNE.apex};g.sv={x,z:rnd(5,6),pw,kind,sig:(S.sig[0]+pw*pw*S.sig[1])*(sec?.75:1.25)*(1.35-.4*cfg.skill),at:TUNE.apex}}
+ const kind=sec?(Math.random()<.7?'kick':'slice'):P.srv>80?(Math.random()<.65?'flat':'slice'):(Math.random()<.4?'flat':P.spin>85?'kick':'slice');const pw=clamp((sec?.35:.78)*(.45+.7*pct(ai,'srv'))*(.7+.5*cfg.skill)+rnd(-.1,.1),.1,1),S=SERVE[kind];
+ g.mode='toss';g.t=0;ai.side=1;ai.stroke={k:'serve',T:g.time+TUNE.apex};g.sv={x:sec?x:x*1.03,z:sec?rnd(5,6):rnd(5.7,DEEP),pw,kind,first:!sec,sig:(S.sig[0]+pw*pw*S.sig[1])*(sec?.75:1.7)*(1.35-.4*cfg.skill),at:TUNE.apex}}
 function strikeServe(){const i=g.serve,s=who(i),q=g.sv,S=SERVE[q.kind];s.stroke={k:'serve',T:g.time,ball:ball.p.clone(),hit:true};g.mode='rally';g.rally=1;const p0=ball.p.clone();p0.y=clamp(p0.y+.08,2.1,2.8);
- launch(p0,q.x+gauss()*q.sig*.75,q.z+gauss()*q.sig*.8,{S,kind:'serve',pw:q.pw,serve:true,by:i,margin:.13+gauss()*q.sig*.2});g.lh={t:g.time,i,kind:'serve',n:S.n+'发球',st:0,side:1,v:g.top};if(q.pw>.3||q.rate)say('',(q.rate?q.rate+'　':'')+S.n+'发球 '+Math.round(g.top)+' km/h',1);
+ if(q.first){const F=fastServe(p0,q.x,q.z,q.pw,q.kind);launch(p0,F.x+gauss()*q.sig*SG[0],F.z+gauss()*q.sig*SG[1],{S,kind:'serve',pw:q.pw,serve:true,by:i,margin:.13,v:F.v})}
+ else launch(p0,q.x+gauss()*q.sig*.75,q.z+gauss()*q.sig*.8,{S,kind:'serve',pw:q.pw,serve:true,by:i,margin:.13+gauss()*q.sig*.2});g.lh={t:g.time,i,kind:'serve',n:S.n+'发球',st:0,side:1,v:g.top};if(q.pw>.3||q.rate)say('',(q.rate?q.rate+'　':'')+S.n+'发球 '+Math.round(g.top)+' km/h',1);
  ai.rush=!!i&&!g.fault&&Math.random()<ai.P.net*.8*(venue.s=='grass'?1.3:1);netBtn();kinds()}
 const early=[['完美',.17,.06],['不错',.31,.2],['偏早',.56,.55],['太早',9,1.05]];
 /* 发球意图：散布由球种、力量、抛球时机决定 */
-function serveShot(a,at){const S=SERVE[g.sk],off=Math.max(0,Math.abs(at-TUNE.apex)-.05)/DIFF[cfg.diff].win,rate=off<.05?'完美':off<.14?'不错':at<TUNE.apex?'偏早':'偏晚',pw=clamp(a.pw*(.5+.6*pct(me,'srv'))*(rate=='完美'?1.06:1-off),0,1.08);return{x:a.x,z:a.z,pw:pw*(1+(me.P.hit||0)*.012),kind:g.sk,sig:(S.sig[0]+pw*pw*S.sig[1]+off*1.5)*(1.3-.4*pct(me,'srv')),at,rate}}
+function serveShot(a,at){const S=SERVE[g.sk],off=Math.max(0,Math.abs(at-TUNE.apex)-.05)/DIFF[cfg.diff].win,rate=off<.05?'完美':off<.14?'不错':at<TUNE.apex?'偏早':'偏晚',pw=clamp(a.pw*(.5+.6*pct(me,'srv'))*(rate=='完美'?1.06:1-off),0,1.08);return{x:a.x,z:a.z,pw:pw*(1+(me.P.hit||0)*.012),kind:g.sk,first:!g.fault,sig:(S.sig[0]+pw*pw*S.sig[1]*(g.fault?1:.85)+off*1.5)*(1.3-.4*pct(me,'srv')),at,rate}}
 /* 击球时机：lead 为滑动到触球的间隔 */
 function timing(lead,bx){const o=lead-TUNE.ideal,ao=Math.abs(o),wn=DIFF[cfg.diff].win;let r=early.find(e=>ao<e[1]*wn);if(lead<.08)r=['偏晚',0,.7];let pw=1,sh=0;const sd=bx>=0?1:-1;if(r[2]>.5)sh=(o>0?-1:1)*sd*clamp(ao*1.6,.3,1.3);return{rate:r[0],err:r[2],mul:r[0]=='太早'?.7:1,plus:r[0]=='完美'?.12:0,sh}}
 /* 预览：弹道、落点范围（约九成落在圈内）和界内概率 */
 function preview(){let a=null,at=0;const drag=ptr&&Math.hypot(ptr.lx-ptr.x,ptr.ly-ptr.y)>22;
- if(g.mode=='toss'&&!g.serve){if(g.sv)a=g.sv;else if(drag)a=serveShot(aimFrom(ptr.lx-ptr.x,ptr.ly-ptr.y,secs(ptr)),Math.max(g.t,.42));else return null;const S=SERVE[a.kind],d=deuce()?-1:1,sx=a.sig*.75,sz=a.sig*.8,lo=d>0?-EC:-EX,hi=d>0?EX:EC,p0=V(me.pos.x+.18,2.65,me.pos.z-.42);
+ if(g.mode=='toss'&&!g.serve){if(g.sv)a=g.sv;else if(drag)a=serveShot(aimFrom(ptr.lx-ptr.x,ptr.ly-ptr.y,secs(ptr)),Math.max(g.t,.42));else return null;const S=SERVE[a.kind],d=deuce()?-1:1,sx=a.sig*.75,sz=a.sig*.8,lo=d>0?-EC:-EX,hi=d>0?EX:EC,p0=V(me.pos.x+.18,2.78,me.pos.z-.42);if(a.first){const F=fastServe(p0,a.x,a.z,a.pw,a.kind),fx=a.sig*SG[0],fz=a.sig*SG[1];return{x:F.x,z:F.z,sx:fx,sz:fz,p:btw(lo,hi,F.x,fx)*btw(-ES,-F.min,F.z,fz),p0,s:solve(p0,F.x,F.z,{S,pw:a.pw,serve:true,margin:.13,by:0,v:F.v})}}
   return{x:a.x,z:a.z,sx,sz,p:btw(lo,hi,a.x,sx)*btw(-ES,-.3,a.z,sz)*Phi(.2/Math.max(.01,a.sig*.2)),p0,s:solve(p0,a.x,a.z,{S,pw:a.pw,serve:true,margin:.13,by:0})}}
  if(g.mode!='rally'||ball.by!=1||!g.plan||ball.over)return null;if(g.pend){a=g.pend;at=g.pend.at}else if(drag){a={...aimFrom(ptr.lx-ptr.x,ptr.ly-ptr.y,secs(ptr)),kind:g.kind};at=g.time}else return null;
  const pl=g.plan,tm=timing(pl.t-at,pl.p.x-me.pos.x),far=Math.max(0,pl.late),q=quality(me,pl.p,pl.vol,{kind:a.kind,pw:Math.min(1,a.pw+tm.plus)*tm.mul,err:tm.err+Math.min(1,far*2),near:true}),x=a.x+tm.sh;return{x,z:a.z,sx:q.sx,sz:q.sz,p:inProb(x,a.z,q),p0:pl.p,rate:tm.rate,s:solve(pl.p,x,a.z,{S:q.S,kind:q.kind,pw:q.pw,margin:q.S.net,spin:q.spin,by:0})}}
@@ -153,9 +160,9 @@ function contact(p,pl){if(pl?.smash){const d=Math.hypot(ball.p.x-p.pos.x,ball.p.
 /* 引拍跟着来球走；没有滑动时停在引拍位置等 */
 function prep(p,pl,kind,hold){const lead=pl.t-g.time;if(lead>1||p.stroke?.hit&&g.time-p.stroke.T<.5)return;const k=pl.smash?'smash':pl.vol&&kind!='lob'&&kind!='drop'?'volley':kind;p.stroke={k:strokeName(p,k),T:pl.t,ball:pl.p,wait:hold}}
 /* 时间节奏：球飞行按正常球速，来球到身前、准备击球和自己抛球时慢放 */
-function tempo(dt){let k=1;if(g.mode=='toss'||g.mode=='rally'){k=PACE[pace].k;const s=SLOW[slo].k;if(g.mode=='toss'){if(!g.serve)k*=lerp(1,s,.85)}else if(ball.by==1&&!ball.over&&g.plan&&g.plan.t-g.time<.62)k*=s}g.ts=lerp(g.ts,k,1-Math.exp(-(k<g.ts?16:11)*dt));return g.ts}
+function tempo(dt){let k=1;if(g.mode=='toss'||g.mode=='rally'){k=PACE[pace].k;const s=SLOW[slo].k;if(g.mode=='toss'){if(!g.serve)k*=lerp(1,s,.85)}else if(ball.by==1&&!ball.over&&(ball.fast||g.plan&&g.plan.t-g.time<.62))k*=s*(ball.fast?.8:1)}g.ts=lerp(g.ts,k,1-Math.exp(-(k<g.ts?16:11)*dt));return g.ts}
 function clocks(){for(const p of[me,ai]){const s=p.stroke;if(!s)continue;const x=g.time-s.T;s.t=s.hit&&x>0?.62*x+.0532*(1-Math.exp(-x/.14)):x;if(s.wait&&!(s.k=='serve'&&g.sv)){const q=s.k=='serve'?.03:.1;s.t=-.2-q*Math.log(1+Math.exp(-(s.t+.2)/q))}if(!s.hit&&s.t>.25)p.stroke=null}}
-function step(dt){g.time+=dt;g.t+=dt;const sm=TUNE.runTap*slow(me),sa=lerp(3.8,5.7,cfg.skill)*slow(ai);
+function step(dt){g.time+=dt;g.t+=dt;const sm=TUNE.runTap*slow(me),sa=lerp(3.8,5.7,cfg.skill)*slow(ai)*(ball.fast&&!ball.by&&g.mode=='rally'?1.12:1);
  if(g.mode=='ready'){ball.vis=true;const s=who(g.serve);ball.p.set(s.pos.x+s.dir*.1,1.08,s.pos.z+s.dir*.52);for(const i of[0,1]){const p=who(i);if(!p.tgt&&Math.hypot(p.pos.x-g.home[i].x,p.pos.z-g.home[i].z)>.12)p.tgt=g.home[i].clone()}g.set=settled()?g.set+dt:0;tip(!g.set?'等待双方就位':g.serve?'点击场地调整接发球站位':g.fault?'二发：选上旋更稳。点底线换位，按住抛球':'点底线换位，按住抛球，到最高点上滑');if(g.serve&&g.set>.95)aiServe();else if(ptr&&(ptr.f>=3&&performance.now()-ptr.t>220||Math.hypot(ptr.lx-ptr.x,ptr.ly-ptr.y)>12))toss()}
  else if(g.mode=='toss'){const s=who(g.serve);ball.p.set(s.pos.x-s.dir*.18,tossY(g.t),s.pos.z+s.dir*.42);tip('');if(g.sv&&g.t>=g.sv.at)strikeServe();else if(!g.serve&&g.t>1.12){me.stroke=null;g.mode='ready';g.t=0;g.set=0;say('','没击球，重新抛',.8)}}
  else if(g.mode=='dead'&&g.t>g.wait||g.mode=='refault'&&g.t>1.1||g.mode=='final'&&g.t>2.4)next();
@@ -165,9 +172,9 @@ function step(dt){g.time+=dt;g.t+=dt;const sm=TUNE.runTap*slow(me),sa=lerp(3.8,5
   if(ev=='bounce'){const{x,z}=ball.p,b=ball.b;if(b<4){snd.bounce();if(venue.s!='hard'){const m=marks[mi++%14];m.position.set(x,.014+mi%14*.0004,z);m.scale.set(1,1.5,1);m.material.color.set(venue.s=='clay'?'#5a2210':'#2f5a26');dust(x,z,b==1?5:2)}else dust(x,z,2)}
    if(g.mode=='rally'&&!ball.over){
     if(b==1){const c=lineCall(x,z,ball.by,ball.srv,deuce()?1:-1),ok=c.ok;g.call={...c,x,z,by:ball.by,at:g.rec.length,srv:ball.srv};
-     if(!ok){ball.over=true;ball.srv?faultServe('出界'):award(1-ball.by,'出界')}}
+     if(!ok){ball.over=true;ball.srv?faultServe({s:'发长了',w:'发宽了',c:'出中线'}[c.line]||'出界'):award(1-ball.by,'出界')}}
     else if(b==2){ball.over=true;award(ball.by,ball.srv?'ACE':'制胜分')}}}
-  if(Math.abs(ball.p.z)>19.6||Math.abs(ball.p.x)>10.2){ball.v.x*=-.2;ball.v.z*=-.2;ball.p.z=clamp(ball.p.z,-19.6,19.6);ball.p.x=clamp(ball.p.x,-10.2,10.2);if(g.mode=='rally'&&!ball.over){ball.over=true;ball.b?award(ball.by,ball.srv?'ACE':'制胜分'):ball.srv?faultServe('出界'):award(1-ball.by,'出界')}}}
+  if(Math.abs(ball.p.z)>19.6||Math.abs(ball.p.x)>10.2){ball.v.x*=-.2;ball.v.z*=-.2;ball.p.z=clamp(ball.p.z,-19.6,19.6);ball.p.x=clamp(ball.p.x,-10.2,10.2);if(g.mode=='rally'&&!ball.over){ball.over=true;ball.b?award(ball.by,ball.srv?'ACE':'制胜分'):ball.srv?faultServe('发长了'):award(1-ball.by,'出界')}}}
  let ms=sm;
  if(g.mode=='rally'&&!ball.over){
   if(ball.by==1){if(!g.plan||g.plan.n--<0){const r=predict(me,sm);if(r){r.n=8;g.plan=r}else if(g.plan)g.plan.n=8}
