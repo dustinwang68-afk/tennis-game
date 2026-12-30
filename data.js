@@ -99,12 +99,33 @@ const VEN={
  rab:{city:'拉巴特',s:'clay',inn:'#c8693d',out:'#b85c34',wall:'#7a3f28',sky:'#efe0b8',back:'tree'},
  not:{city:'诺丁汉',s:'grass',inn:'#5f9448',out:'#4e803d',wall:'#2a4a3a',sky:'#c9d6da',back:'tree'},
  sel:{city:'首尔',s:'hard',inn:'#2f5fa0',out:'#3f806c',wall:'#3a3a5e',sky:'#cfdce4',back:'city'},
- can:{city:'广州',s:'hard',inn:'#30669f',out:'#42896c',wall:'#7a3230',sky:'#dce2de',back:'city'}};
+ can:{city:'广州',s:'hard',inn:'#30669f',out:'#42896c',wall:'#7a3230',sky:'#dce2de',back:'city'},
+ mpl:{city:'蒙彼利埃',s:'hard',inn:'#2f64a4',out:'#1f4a6a',wall:'#1a2440',sky:'#0b0f18',back:'city',night:true,indoor:true},
+ rio:{city:'里约',s:'clay',inn:'#bf5b33',out:'#ad4d2a',wall:'#1f5a48',sky:'#a9dcee',back:'sea'},
+ mal:{city:'马略卡',s:'grass',inn:'#5d9348',out:'#4c7f3d',wall:'#2a5a6a',sky:'#a5daf0',back:'sea'},
+ bas2:{city:'博斯塔德',s:'clay',inn:'#bb5830',out:'#a84c29',wall:'#1f4a78',sky:'#bfe0ec',back:'sea'},
+ kit:{city:'基茨比厄尔',s:'clay',inn:'#bd5a32',out:'#aa4e2a',wall:'#2f4f3a',sky:'#b5d9ec',back:'tree'},
+ was:{city:'华盛顿',s:'hard',inn:'#2c5fa6',out:'#3e8262',wall:'#1c3560',sky:'#a9d2e8',back:'tree'},
+ tor:{city:'多伦多',s:'hard',inn:'#3a559c',out:'#2f8a78',wall:'#4a1c2c',sky:'#b5d4e6',back:'city'},
+ mtl:{city:'蒙特利尔',s:'hard',inn:'#38589e',out:'#378670',wall:'#1c2f5c',sky:'#b8d6e6',back:'city'},
+ win:{city:'温斯顿塞勒姆',s:'hard',inn:'#2e62a4',out:'#4a8a62',wall:'#2a3a5a',sky:'#aed6ea',back:'tree'},
+ pai:{city:'巴黎室内',s:'hard',inn:'#33599c',out:'#22406a',wall:'#141c34',sky:'#080b14',back:'city',night:true,indoor:true},
+ bru:{city:'布鲁塞尔',s:'hard',inn:'#7a3a4a',out:'#4a2a3c',wall:'#22141c',sky:'#0c0a10',back:'city',night:true,indoor:true},
+ abu:{city:'阿布扎比',s:'hard',inn:'#2b6cae',out:'#3f9a8a',wall:'#6a5230',sky:'#1a2036',back:'city',night:true},
+ mer:{city:'梅里达',s:'hard',inn:'#2a70a8',out:'#4a9a6a',wall:'#8a4a2a',sky:'#a8dcee',back:'tree'},
+ lin:{city:'林茨',s:'clay',inn:'#b8562f',out:'#a34a28',wall:'#20202c',sky:'#0c0c12',back:'tree',night:true,indoor:true},
+ str:{city:'斯特拉斯堡',s:'clay',inn:'#bc5931',out:'#a94e2a',wall:'#3a3f5a',sky:'#c0dcea',back:'tree'},
+ que:{city:'伦敦女王',s:'grass',inn:'#5b9147',out:'#4a7d3b',wall:'#23406a',sky:'#c4d8de',back:'tree'},
+ bho:{city:'巴特洪堡',s:'grass',inn:'#5f9549',out:'#4e823e',wall:'#2f4a3a',sky:'#c8dce2',back:'tree'},
+ ham:{city:'汉堡',s:'clay',inn:'#ba5830',out:'#a64c29',wall:'#1f3a5a',sky:'#bcd8e4',back:'tree'},
+ pra:{city:'布拉格',s:'hard',inn:'#3160a2',out:'#428468',wall:'#5a2a2a',sky:'#c4dbe6',back:'city'},
+ mty:{city:'蒙特雷',s:'hard',inn:'#2f66a8',out:'#3f8c6e',wall:'#5a3a20',sky:'#1a2038',back:'city',night:true},
+ gdl:{city:'瓜达拉哈拉',s:'hard',inn:'#3a5ca4',out:'#3f8f70',wall:'#6a2a3a',sky:'#1c1f38',back:'city',night:true}};
 VEN.sti.city='斯图加特';VEN.lon.back='tree';
 /* 级别：r 轮数，lo/hi 首轮到决赛的对手强度，cap 看台大小 */
 const LV={gs:{n:'大满贯',s:'大满贯',pts:2000,r:5,lo:.36,hi:.58,cap:15},m:{n:'1000 赛',s:'1000',pts:1000,r:4,lo:.3,hi:.47,cap:11},h:{n:'500 赛',s:'500',pts:500,r:3,lo:.24,hi:.38,cap:8},q:{n:'250 赛',s:'250',pts:250,r:3,lo:.19,hi:.31,cap:5}};
-/* 城市与级别参考 2026 年男子、女子巡回赛 */
-const TOUR={m:{gs:'mel par lon nyc',m:'idw mia mon mad rom cin sha',h:'rot dub bar hal pek tyo bas',q:'hkg akl mar gen stu cdu sto'},f:{gs:'mel par lon nyc',m:'doh dub idw mad rom pek wuh',h:'bri chs sti ber tyo nin',q:'hob akl bog rab not sel can'}};
+/* 城市、级别与日期参考 2027 年男子、女子巡回赛，日期在 cal.js */
+const TOUR={m:{gs:'mel par lon nyc',m:'idw mia mon mad rom tor cin sha pai',h:'rot rio dub bar hal was pek tyo bas',q:'hkg akl mpl mar gen stu mal bas2 kit win cdu sto bru'},f:{gs:'mel par lon nyc',m:'doh dub idw mia mad rom mtl cin pek wuh',h:'bri abu mer chs lin sti str que ber bho was mty gdl nin tyo',q:'akl hob bog rab not ham pra sel can hkg'}};
 const evKey=(x,l,v)=>x+'-'+l+'-'+v,PART=[.03,.05,.1,.2,.4,.65,1];
 const RNAME=['三十二强','十六强','四分之一决赛','半决赛','决赛'],ROUNDS=l=>RNAME.slice(5-LV[l].r);
 const FMT={bo3:'三盘两胜',one:'一盘定胜负',tb:'抢十'};
