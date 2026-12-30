@@ -51,5 +51,7 @@ function drawRank(){const L=ladder(rx,meOf(rx)),me=L.find(r=>r.me),top=L.filter(
  $('rl').innerHTML=top.map(row).join('')+(me&&me.r>20?'<p class="gap">· · ·</p>'+row(me):'');
  $('rs').onclick=e=>{const b=e.target.closest('[data-v]');if(b){rx=b.dataset.v;ro=null;drawRank()}}}
 $('rl').onclick=e=>{const b=e.target.closest('.rk');if(b){ro=ro==b.dataset.k?null:b.dataset.k;drawRank()}};
+$('cm').onclick=e=>{const b=e.target.closest('button');if(b)calTo($('mo'+b.dataset.m))};
+$('cl').onclick=e=>{const go=e.target.closest('[data-go]');if(go){if(pick.sex!=cx){pick.sex=cx;pick.me=STAR[cx][0];pick.opp=opps()[0];keep();hero()}return enterEvent(cx,...go.dataset.go.split('-'))}const b=e.target.closest('.cr');if(b){co=co==b.dataset.k?null:b.dataset.k;const s=$('cal').scrollTop;drawCal();$('cal').scrollTop=s}};
 const openRank=()=>{syncRank();rx=pick.sex;ro=null;drawRank();show('ranks')};$('toRank').onclick=$('tt').onclick=openRank;
 const ranked=x=>{const r=rank(x),q=RK[x].p?.me;return`世界第 ${r}`+(q&&q>r?`，上升 ${q-r} 位`:q&&q<r?`，下降 ${r-q} 位`:'')};

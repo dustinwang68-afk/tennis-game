@@ -5,7 +5,7 @@ let pick={sex:'m',lv:'q',me:0,opp:1,ven:'par',fmt:'bo3',diff:1,...store.get('pic
 if(tour&&tour.v!==2){tour=null;store.set('tour',null)}
 {const t=store.get('titles',{}),o={};let ch=0;for(const k in t){if(k.includes('-'))o[k]=t[k];else{ch=1;o[evKey('m','mel par lon nyc'.includes(k)?'gs':'m',k)]=t[k]}}if(ch)store.set('titles',o)}
 const saveTour=()=>store.set('tour',tour),opps=()=>[...STAR[pick.sex],...POOL[pick.sex]].filter(i=>i!=pick.me);
-const SCR=['home','events','quick','guide','next','over','demo','gear','ranks'],busy=b=>$('load').hidden=!b;
+const SCR=['home','events','quick','guide','next','over','demo','gear','ranks','cal'],busy=b=>$('load').hidden=!b;
 function show(id){for(const s of SCR)$(s).hidden=s!=id;if(id)$(id).scrollTop=0}
 const face=(i,c='')=>PLAYERS[i].img?`<img class="${c}" src="${PLAYERS[i].img}" alt="">`:`<span class="ph ${c}">?</span>`;
 const seg=(id,opts,cur)=>`<div class="seg" id="${id}">${opts.map(([v,n])=>`<button id="${id}-${v}" data-v="${v}" aria-pressed="${v==cur}">${n}</button>`).join('')}</div>`;
@@ -25,7 +25,7 @@ const choose=i=>{pick.me=i;if(!opps().includes(pick.opp))pick.opp=opps()[0];keep
 $('who').onclick=e=>{const b=e.target.closest('button');if(b)choose(+b.dataset.i)};
 $('sex').onclick=e=>{const b=e.target.closest('button');if(b&&b.dataset.v!=pick.sex){pick.sex=b.dataset.v;choose(STAR[pick.sex][0])}};
 $('resume').onclick=()=>{audio();const s=store.get('m',null);if(s){tour=store.get('tour',null);startMatch(s.cfg,s)}else if(tour){drawNext();show('next')}};
-$('toEvents').onclick=()=>{drawEvents();show('events')};$('toQuick').onclick=()=>{drawQuick();show('quick')};$('toGuide').onclick=()=>show('guide');$('toGear').onclick=()=>{drawGear();show('gear')};
+$('toEvents').onclick=()=>{drawEvents();show('events')};$('toCal').onclick=()=>openCal();$('toQuick').onclick=()=>{drawQuick();show('quick')};$('toGuide').onclick=()=>show('guide');$('toGear').onclick=()=>{drawGear();show('gear')};
 const DEMO=[['fhTop','正手上旋','从下往上刷球，转肩充分，随挥过肩'],['bhTop','反手上旋','侧身转体，击球点在身前'],['fhFlat','正手平击','拍子更平地向前穿过球'],['fhSlice','正手切削','高引拍，从上往下切'],['bhSlice','反手切削','单手高到低，左手向后打开'],['fhDrop','放小球','引拍像切削，触球后几乎不送拍'],['fhLob','高吊球','拍头压低，陡直向上送'],['fhVol','正手截击','引拍很短，迎上去挡'],['serve','发球','抛球、背弓、最高点击球'],['smash','高压','侧身举拍，像发球一样扣下']];
 function openDemo(k){demo={k,back:demo?.back};heroA=0;$('dl').innerHTML=DEMO.map(([a,n])=>`<button data-k="${a}" aria-pressed="${a==k}">${n}</button>`).join('');$('dt').textContent=DEMO.find(d=>d[0]==k)[2];$('dv').textContent=demo.back?'看正面':'看背面';show('demo')}
 $('dl').onclick=e=>{const b=e.target.closest('button');if(b)openDemo(b.dataset.k)};$('dv').onclick=()=>{demo.back=!demo.back;openDemo(demo.k)};$('toDemo').onclick=()=>openDemo('fhTop');
@@ -38,7 +38,8 @@ function drawEvents(){const x=pick.sex,l=LV[pick.lv],L=liveNow(x),q=nextUp(x);$(
  const T=TOUR[x][pick.lv].split(' ').sort((a,b)=>{const p=when(x,pick.lv+'-'+a),r=when(x,pick.lv+'-'+b);return p.a-r.a});
  $('evb').innerHTML=`<section class="now"><h3>${L.length?'正在进行，计排名':'现在没有正式比赛'}</h3>${L.length?L.map(k=>evRow(x,...k.split('-'),1)).join(''):`<p>下一站是${evName(q[0])}，${md(q[1].a)}开赛${q[1].d>0?`，还有 ${q[1].d} 天`:''}。</p>`}</section><h3>全部赛事</h3><p class="note" style="margin:0 0 10px">不在比赛日期内的赛事也能打，算训练赛：没有积分和正式奖杯，夺冠得训练赛奖杯。</p>`+seg('el',Object.entries(LV).reverse().map(([k,v])=>[k,v.s]),pick.lv)+`<p class="note">冠军 ${l.pts} 分，共 ${l.r} 轮。对手强度 ${stars({q:1,h:2,m:3,gs:5}[pick.lv])}</p>`+T.map(v=>evRow(x,pick.lv,v)).join('')+`<label>赛制</label>${seg('ef',Object.entries(FMT),pick.fmt)}<label>难度</label>${seg('ed',DIFF.map((d,i)=>[i,d.n]),pick.diff)}`;
  wire('el',v=>{pick.lv=v;drawEvents()});wire('ef',v=>{pick.fmt=v;drawEvents()});wire('ed',v=>{pick.diff=+v;drawEvents()});
- for(const b of $('evb').querySelectorAll('.ev'))b.onclick=()=>{const{l:lv,v}=b.dataset,f=(a,b)=>fit(a,v)-fit(b,v),S=STAR[x].filter(i=>i!=pick.me).sort(f),N=[...POOL[x]].sort(()=>Math.random()-.5),w=when(x,lv+'-'+v);tour={v:2,sex:x,lv,ven:v,rd:0,opps:draw(S,N,LV[lv].r),fmt:pick.fmt,diff:pick.diff,me:pick.me,of:w.on?w.y:0};saveTour();store.set('m',null);drawNext();show('next')}}
+ for(const b of $('evb').querySelectorAll('.ev'))b.onclick=()=>enterEvent(x,b.dataset.l,b.dataset.v)}
+function enterEvent(x,lv,v){const f=(a,b)=>fit(a,v)-fit(b,v),S=STAR[x].filter(i=>i!=pick.me).sort(f),N=[...POOL[x]].sort(()=>Math.random()-.5),w=when(x,lv+'-'+v);tour={v:2,sex:x,lv,ven:v,rd:0,opps:draw(S,N,LV[lv].r),fmt:pick.fmt,diff:pick.diff,me:pick.me,of:w.on?w.y:0};saveTour();store.set('m',null);drawNext();show('next')}
 /* 抽签：首轮是资格赛球员，决赛从最适合这块场地的四人里出，中间各轮随机，不重复 */
 const draw=(S,N,n)=>{const R=a=>a.splice(Math.floor(Math.random()*a.length),1)[0],top=S.slice(-8),low=S.slice(0,-8),f=top.splice(-1-Math.floor(Math.random()*4),1)[0],sf=R(top),out=[N[0]];while(out.length<n-2)out.push(R(low));return[...out,sf,f]};
 const fit=(i,v)=>{const P=PLAYERS[i],s=VEN[v].s;return s=='clay'?P.spin+P.spd:s=='grass'?P.srv+P.net*100:P.pow+P.srv};

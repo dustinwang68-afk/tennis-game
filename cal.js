@@ -12,3 +12,21 @@ const evName=k=>{const[l,v]=k.split('-');return VEN[v].city+' '+LV[l].n};
 /* 自己的积分记着是哪一届拿的：下一届结束还没打，就过期 */
 function fixPts(){const all=store.get('pts',{m:{},f:{}}),yr=store.get('ped',{m:{},f:{}});let ch=0;for(const x of'mf')for(const q in all[x]||{}){const k=q.slice(2);if(!CAL[x][k])continue;yr[x]=yr[x]||{};if(yr[x][q]==null){yr[x][q]=lastEd(x,k);ch=1}else if(yr[x][q]<lastEd(x,k)){delete all[x][q];delete yr[x][q];ch=2}}
  if(ch)store.set('ped',yr);if(ch==2)store.set('pts',all)}
+
+/* ----- 赛历页：整个赛季按月排开 ----- */
+let cx='m',co=null;const LC={gs:'g',m:'k',h:'h',q:'q'};
+const season=x=>{const L=liveNow(x);return L.length?when(x,L[0]).y:nextUp(x)[1].y};
+function calRow(x,k,y,n){const[l,v]=k.split('-'),[a,b]=span(x,k,y),on=n>=a&&n<b,done=n>=b,q=x+'-'+k,V_=VEN[v],mine=(store.get('ped',{})[x]||{})[q]==y?(store.get('pts',{})[x]||{})[q]:0,e=new Date(b-1);let res='';
+ if(mine)PART.forEach((p,i)=>{if(Math.round(LV[l].pts*p)<=mine)res=RES[i]});
+ const D=`<b class="num">${a.getDate()}</b><small>至${e.getMonth()!=a.getMonth()?e.getMonth()+1+'/'+e.getDate():e.getDate()+'日'}</small>`,op=co==k;let dt='';
+ if(op){let w='';if(done&&RK[x].ed[k]==y){for(const i in RK[x].t)if(RK[x].t[i][k]==6)w=PLAYERS[i].name;if(res=='冠军')w='你'}
+  dt=`<div class="cb"><p>${md(a)}至${md(e)}，${V_.indoor?'室内':''}${SURF[V_.s].n}。冠军 ${LV[l].pts} 分，共 ${LV[l].r} 轮。${mine?`<br>你的成绩：${res}，${mine} 分。`:''}${w?`<br>本届冠军：${w}。`:''}</p><button class="alt" data-go="${k}">${on?'参加正式比赛':'打训练赛（不计排名）'}</button></div>`}
+ return`<button class="cr${on?' on':done?' done':''}" data-k="${k}" aria-expanded="${op}"><span class="cd">${D}</span><i style="background:${V_.inn}"></i><span><b>${V_.city}</b><small>${on?'<mark>正在进行</mark>':done?'已结束':a-n<8*DAY?`还有 ${Math.ceil((a-n)/DAY)} 天`:SURF[V_.s].n}${mine?`，你：${res}`:''}</small></span><em class="lv ${LC[l]}">${LV[l].s}</em></button>${dt}`}
+function drawCal(){const y=season(cx),n=new Date,M_=Array.from({length:12},()=>[]);for(const k of keys(cx)){const a=span(cx,k,y)[0];M_[a.getFullYear()<y?0:a.getMonth()].push([a,k])}
+ $('ch').textContent=y+' 赛历';$('cs').innerHTML=seg('cseg',[['m','男子'],['f','女子']],cx);$('cm').innerHTML=M_.map((L,i)=>L.length?`<button data-m="${i}">${i+1}月</button>`:'').join('');
+ $('cl').innerHTML=M_.map((L,i)=>L.length?`<h3 id="mo${i}">${i+1}月</h3>`+L.sort((p,q)=>p[0]-q[0]).map(q=>calRow(cx,q[1],y,n)).join(''):'').join('');
+ $('cseg').onclick=e=>{const b=e.target.closest('[data-v]');if(b){cx=b.dataset.v;co=null;drawCal();calNow()}}}
+/* 打开时停在当前这一站 */
+const calTo=e=>{if(e)$('cal').scrollTop+=e.getBoundingClientRect().top-$('ctop').getBoundingClientRect().bottom-6};
+function calNow(){const L=[...$('cl').querySelectorAll('.cr')],i=L.findIndex(e=>!e.classList.contains('done'));$('cal').scrollTop=0;if(i>0){let h=L[i].previousElementSibling;calTo(h&&h.tagName=='H3'?h:L[i])}}
+function openCal(){cx=pick.sex;co=null;syncRank();drawCal();show('cal');calNow()}
