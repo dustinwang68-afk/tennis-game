@@ -213,13 +213,13 @@ function hawkView(){const h=g.hawk,R=h.rec,n=R.length-1,u=clamp(g.t/1.75,0,1),e=
  const H=$('hawk');H.hidden=false;const s=g.t>1.95;$('hr').textContent=s?(h.ok?'界内':'出界'):'鹰眼回放';H.className=s?(h.ok?'in':'out'):'';$('hm').textContent=s?(h.ok?'压进 ':'差 ')+Math.max(1,Math.round(Math.abs(h.m)*1000))+' 毫米':'';if(s&&!h.snd){h.snd=1;tone(h.ok?660:300,h.ok?990:200,.2,.25);snd.clap(false)}}
 /* ----- 精彩回放：平时把球和两名球员的骨骼录下来，好球之后换机位慢放 ----- */
 let rpf=store.get('rpf',1),lastRp=0;const tape=[],FL=4+2*106;
-function record(){const f=new Float32Array(FL);f[0]=g.time;ball.p.toArray(f,1);let o=4;for(const p of[me,ai]){p.root.position.toArray(f,o);p.B.hips.position.toArray(f,o+3);p.rk.position.toArray(f,o+6);p.rk.quaternion.toArray(f,o+9);let q=o+13;for(const b of p.H.b){p.B[b].quaternion.toArray(f,q);q+=4}o=q}
+function record(){const f=new Float32Array(FL);f[0]=g.time;ball.p.toArray(f,1);let o=4;for(const p of[me,ai]){p.root.position.toArray(f,o);p.B.hips.position.toArray(f,o+3);p.rk.position.toArray(f,o+6);p.rk.quaternion.toArray(f,o+9);let q=o+13;for(const b of p.H.b){p.B[b].quaternion.toArray(f,q);q+=4}f[q++]=p.fg||0;o=q}
  tape.push(f);while(tape.length>2&&f[0]-tape[0][0]>5)tape.shift()}
 /* 值不值得放：制胜分和 ACE 才算；高压、截击、小球、救球、长回合、关键分更容易放，对手的好球偶尔放 */
 function worth(w,why,r){const h=g.lh;if(g.hawk||!rpf||!h||h.i!=w||!['ACE','制胜分'].includes(why))return false;
  let s=why=='ACE'?.4:.24;if(h.kind=='smash')s+=.2;if(h.vol)s+=.15;if(h.kind=='drop'||h.kind=='lob')s+=.3;if(h.st>.5)s+=.25;if(g.rally>7)s+=.25;if(h.v>(why=='ACE'?185:125))s+=.12;if(r=='game')s+=.12;if(r=='set'||r=='match')s+=.6;if(w)s*=.4;if(rpf==2)s*=2.2;if(lastRp>0)s*=.3;lastRp--;return Math.random()<s}
 function startReplay(){const h=g.lh,r=g.rp;g.rp=null;if(tape.length<20){next();return}lastRp=2;g.mode='replay';g.t=0;ball.live=false;tip('');$('msg').classList.remove('on');
- const T0=tape[0][0],T1=tape[tape.length-1][0];let bt=r.t,low=9;for(let k=1;k<tape.length-1;k++){const f=tape[k];if(f[0]>h.t+.12&&f[2]<.55&&f[2]<=tape[k-1][2]&&f[2]<tape[k+1][2]){bt=f[0];break}}const end=Math.min(T1,bt+.36,h.t+3.4);g.rv={h,a:Math.max(T0,h.t-(h.kind=='serve'?.95:.85)),end,t:0,i:0,why:r.why,cut:h.t+.34,bt,land:at_(Math.min(end,bt)),fov:cam.fov};g.rv.t=g.rv.a;{let k=0;while(k<tape.length-1&&tape[k][0]<h.t)k++;const o=h.i?4+105:4;g.rv.at=V(tape[k][o],tape[k][o+1],tape[k][o+2])}
+ const T0=tape[0][0],T1=tape[tape.length-1][0];let bt=r.t,low=9;for(let k=1;k<tape.length-1;k++){const f=tape[k];if(f[0]>h.t+.12&&f[2]<.55&&f[2]<=tape[k-1][2]&&f[2]<tape[k+1][2]){bt=f[0];break}}const end=Math.min(T1,bt+.36,h.t+3.4);g.rv={h,a:Math.max(T0,h.t-(h.kind=='serve'?.95:.85)),end,t:0,i:0,why:r.why,cut:h.t+.34,bt,land:at_(Math.min(end,bt)),fov:cam.fov};g.rv.t=g.rv.a;{let k=0;while(k<tape.length-1&&tape[k][0]<h.t)k++;const o=h.i?4+106:4;g.rv.at=V(tape[k][o],tape[k][o+1],tape[k][o+2])}
  $('rn').textContent=h.n+(r.why=='ACE'?' ACE':'制胜分');$('rw').textContent=who(h.i).P.name.split('·').pop()+'　'+Math.round(h.v)+' km/h';$('hud').classList.add('rp');$('rep').hidden=false;wipe()}
 const wipe=()=>{const e=$('wipe');e.classList.remove('go_');void e.offsetWidth;e.classList.add('go_')};
 function endReplay(){replayOff();next()}
@@ -229,7 +229,7 @@ const qa_=new T3.Quaternion();
 function replayView(dt){const r=g.rv,h=r.h;if(g.t>.18)r.t+=dt*(r.t<h.t-.35?.62:r.t<r.cut?.3:.62);if(r.t>=r.end){r.hold=(r.hold||0)+dt;r.t=r.end;if(r.hold>.55){endReplay();return}}
  while(r.i<tape.length-2&&tape[r.i+1][0]<r.t)r.i++;const a=tape[r.i],b=tape[r.i+1],u=clamp((r.t-a[0])/Math.max(1e-5,b[0]-a[0]),0,1);
  const L=(v,o)=>v.set(lerp(a[o],b[o],u),lerp(a[o+1],b[o+1],u),lerp(a[o+2],b[o+2],u)),S=(q,o)=>q.fromArray(a,o).slerp(qa_.fromArray(b,o),u);
- let o=4;for(const p of[me,ai]){L(p.root.position,o);L(p.B.hips.position,o+3);L(p.rk.position,o+6);S(p.rk.quaternion,o+9);let q=o+13;for(const n of p.H.b){S(p.B[n].quaternion,q);q+=4}o=q}
+ let o=4;for(const p of[me,ai]){L(p.root.position,o);L(p.B.hips.position,o+3);L(p.rk.position,o+6);S(p.rk.quaternion,o+9);let q=o+13;for(const n of p.H.b){S(p.B[n].quaternion,q);q+=4}fingers(p,a[q++]);o=q}
  for(const m of[land,ring,aimR,aimD,aimC])m.visible=false;arc.m.visible=tossR.visible=zone.visible=false;$('prob').hidden=true;walk.position.y=-5;for(const p of puffs)p.m.material.opacity=0;
  const B=at_(r.t);bm.visible=halo.visible=true;bm.position.copy(B);halo.position.copy(B);const P=[];if(r.t>h.t)for(let k=0;k<26;k++){const q=r.t-k*.012;if(q<h.t)break;P.push(at_(q))}tail.c.set('#f0ea3a');P.length>1?tail.set(P,q=>.1*(1-q)+.012,q=>.85*(1-q)):tail.m.visible=false;
  // 机位一：场边低角度看挥拍；机位二：切到落点一侧看球

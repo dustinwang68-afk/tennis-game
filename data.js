@@ -155,11 +155,12 @@ const VEN={
  cha:{city:'夏洛特',s:'hard',inn:'#2a4f96',out:'#3a2a62',wall:'#181430',sky:'#0a0914',back:'city',night:true,indoor:true}};
 VEN.sti.city='斯图加特';VEN.lon.back='tree';
 /* 级别：r 轮数，lo/hi 首轮到决赛的对手强度，cap 看台大小 */
-const LV={gs:{n:'大满贯',s:'大满贯',pts:2000,r:5,lo:.36,hi:.58,cap:15},m:{n:'1000 赛',s:'1000',pts:1000,r:4,lo:.3,hi:.47,cap:11},h:{n:'500 赛',s:'500',pts:500,r:3,lo:.24,hi:.38,cap:8},q:{n:'250 赛',s:'250',pts:250,r:3,lo:.19,hi:.31,cap:5},fn:{n:'年终总决赛',s:'总决赛',pts:1500,r:3,lo:.44,hi:.6,cap:15}};
+const LV={gs:{n:'大满贯',s:'大满贯',pts:2000,r:7,lo:.36,hi:.58,cap:15},m:{n:'1000 赛',s:'1000',pts:1000,r:6,lo:.3,hi:.47,cap:11},h:{n:'500 赛',s:'500',pts:500,r:5,lo:.24,hi:.38,cap:8},q:{n:'250 赛',s:'250',pts:250,r:5,lo:.19,hi:.31,cap:5},fn:{n:'年终总决赛',s:'总决赛',pts:1500,r:3,lo:.44,hi:.6,cap:15}};
 /* 城市、级别与日期参考 2027 年男子、女子巡回赛，日期在 cal.js */
 const TOUR={'m':{'gs':'mel par lon nyc','m':'idw mia mon mad rom tor cin sha pai','h':'rot dal doh rio dub aca bar muc ham hal que was pek tyo bas vie','q':'hkg bri akl ade mpl bue del scl mar buc hou gen stu ros mal eas bas2 uma gst kit est cab win cdu hzh sto ala lyo bru','fn':'tur'},'f':{'gs':'mel par lon nyc','m':'doh dub idw mia mad rom mtl cin pek wuh','h':'bri ade abu mer chs lin sti str que ber bho was mty gdl sgp nin tyo','q':'akl hob ost clu aus bog rou rab ros not eas ham ath pra ias mem sao sel osa can hkg mnl','fn':'cha'}};
-const evKey=(x,l,v)=>x+'-'+l+'-'+v,PART=[.03,.05,.1,.2,.4,.65,1];
-const RNAME=['三十二强','十六强','四分之一决赛','半决赛','决赛'],ROUNDS=l=>l=='fn'?['小组赛','半决赛','决赛']:RNAME.slice(5-LV[l].r);
+const evKey=(x,l,v)=>x+'-'+l+'-'+v,PART=[.025,.05,.1,.2,.4,.65,1],part=n=>n<0?.005:PART[Math.min(n,6)];// 成绩：6 冠军、5 亚军……0 六十四强、-1 一百二十八强
+/* 轮次：250、500 赛五轮（32 签），1000 赛六轮（64 签），大满贯七轮（128 签） */
+const ROUNDS=l=>l=='fn'?['小组赛','半决赛','决赛']:[...['第一轮','第二轮','第三轮','第四轮'].slice(0,LV[l].r-3),'四分之一决赛','半决赛','决赛'];
 const FMT={bo3:'三盘两胜',one:'一盘定胜负',tb:'抢十'};
 const PACE=[{n:'慢',k:.86},{n:'标准',k:1.06},{n:'快',k:1.25}];
 /* 来球到身前时的慢放倍率 */

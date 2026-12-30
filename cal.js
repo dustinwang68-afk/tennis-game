@@ -21,7 +21,7 @@ function fixPts(){const all=store.get('pts',{m:{},f:{}}),yr=store.get('ped',{m:{
 let cx='m',co=null;const LC={fn:'g',gs:'g',m:'k',h:'h',q:'q'};
 const season=x=>{const L=liveNow(x);return L.length?when(x,L[0]).y:nextUp(x)[1].y};
 function calRow(x,k,y,n){const[l,v]=k.split('-'),[a,b]=span(x,k,y),on=n>=a&&n<b,done=n>=b,q=x+'-'+k,V_=VEN[v],mine=(store.get('ped',{})[x]||{})[q]==y?(store.get('pts',{})[x]||{})[q]:0,e=new Date(b-1);let res='';
- if(mine)PART.forEach((p,i)=>{if(Math.round(LV[l].pts*p)<=mine)res=RES[i]});
+ if(mine)res=RES[-1],PART.forEach((p,i)=>{if(Math.round(LV[l].pts*p)<=mine)res=RES[i]});
  const D=`<b class="num">${a.getDate()}</b><small>至${e.getMonth()!=a.getMonth()?e.getMonth()+1+'/'+e.getDate():e.getDate()+'日'}</small>`,op=co==k;let dt='';
  if(op){let w='';if(done&&RK[x].ed[k]==y){for(const i in RK[x].t)if(RK[x].t[i][k]==6)w=PLAYERS[i].name;if(res=='冠军')w='你'}
   dt=`<div class="cb"><p>${md(a)}至${md(e)}，${V_.indoor?'室内':''}${SURF[V_.s].n}。冠军 ${LV[l].pts} 分，共 ${LV[l].r} 轮。${l=='fn'?'世界前 8 名参加。':''}${mine?`<br>你的成绩：${res}，${mine} 分。`:''}${w?`<br>本届冠军：${w}。`:''}</p><button class="alt" data-go="${k}">${on&&canPlay(x,l)?'参加正式比赛':on?'打训练赛（世界前 8 才能打正式比赛）':'打训练赛（不计排名）'}</button></div>`}

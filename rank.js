@@ -1,6 +1,6 @@
 'use strict';
 /* ===== 世界排名：每位球员按各站最近一届的成绩累计积分；现实中每站结束后，其他人的成绩随之更新 ===== */
-const SLOT=[99,16,8,4,2,1,1],RES=['首轮','三十二强','十六强','八强','四强','亚军','冠军'],GO={gs:1,m:.92,h:.62,q:.42,fn:1};
+const SLOT=[99,16,8,4,2,1,1],RES=['六十四强','三十二强','十六强','八强','四强','亚军','冠军'],GO={gs:1,m:.92,h:.62,q:.42,fn:1};RES[-1]='一百二十八强';
 const force=i=>{const P=PLAYERS[i];return(P.pow+P.ctl+P.spd+P.spin+P.srv)/5+P.bh*14+P.net*5-(POOL[P.sex].includes(i)?7:0)};
 const RK={},STR={};
 for(const x of'mf'){const a=[...STAR[x],...POOL[x]],v=a.map(force),m=v.reduce((s,q)=>s+q,0)/v.length,d=Math.sqrt(v.reduce((s,q)=>s+(q-m)**2,0)/v.length);a.forEach((i,k)=>STR[i]=(v[k]-m)/d)}
@@ -26,7 +26,7 @@ function syncRank(){fixPts();let ch=0;for(const x of'mf'){const R=RK[x],E=R.ed=R
   if(due.length){due.sort((a,b)=>a[0]-b[0]);snapRank(x);for(const[,k,y]of due){playEvent(x,...k.split('-'),{},seeded(x+k+y),y);E[k]=y}ch=1}}
  if(ch)store.set('rank',RK)}
 function snapRank(x){const p={};for(const r of ladder(x,meOf(x)))p[r.me?'me':r.i]=r.r;RK[x].p=p}
-const evPts=(k,r)=>Math.round(LV[k.split('-')[0]].pts*PART[r]),aiPts=(x,i)=>Object.entries(RK[x].t[i]||{}).reduce((s,[k,r])=>s+evPts(k,r),0);
+const evPts=(k,r)=>Math.round(LV[k.split('-')[0]].pts*part(r)),aiPts=(x,i)=>Object.entries(RK[x].t[i]||{}).reduce((s,[k,r])=>s+evPts(k,r),0);
 const pts=x=>Object.values(store.get('pts',{m:{},f:{}})[x]||{}).reduce((a,b)=>a+b,0);
 /* 榜单：你以当前所选球员的身份参加，分数是你自己打出来的 */
 function ladder(x,me){const L=[...STAR[x],...POOL[x]].filter(i=>i!=me).map(i=>({i,p:aiPts(x,i)})),mine=pts(x);if(mine)L.push({i:me,p:mine,me:true});
@@ -44,7 +44,7 @@ const edOf=t=>t.of??lastEd(t.sex,t.lv+'-'+t.ven),official=t=>t.of!==0;
 /* ----- 排名页 ----- */
 let rx='m',ro=null;
 const trend=(r,x)=>{const q=RK[x].p?.[r.me?'me':r.i];if(!RK[x].p)return'<u>–</u>';if(q==null)return'<u class="up">新</u>';const d=q-r.r;return d>0?`<u class="up">▲${d}</u>`:d<0?`<u class="dn">▼${-d}</u>`:'<u>–</u>'};
-function best(r,x){const a=r.me?Object.entries(store.get('pts',{})[x]||{}).filter(([,p])=>p).map(([k,p])=>{const[,l,v]=k.split('-');let n=0;PART.forEach((q,i)=>{if(Math.round(LV[l].pts*q)<=p)n=i});return[l,v,n,p]}):Object.entries(RK[x].t[r.i]||{}).map(([k,n])=>[...k.split('-'),n,evPts(k,n)]);
+function best(r,x){const a=r.me?Object.entries(store.get('pts',{})[x]||{}).filter(([,p])=>p).map(([k,p])=>{const[,l,v]=k.split('-');let n=-1;PART.forEach((q,i)=>{if(Math.round(LV[l].pts*q)<=p)n=i});return[l,v,n,p]}):Object.entries(RK[x].t[r.i]||{}).map(([k,n])=>[...k.split('-'),n,evPts(k,n)]);
  return a.sort((p,q)=>q[3]-p[3]).slice(0,4).map(([l,v,n,p])=>`<div><span>${VEN[v].city} ${LV[l].n}</span><span>${RES[n]}</span><b class="num">${p}</b></div>`).join('')}
 function drawRank(){const L=ladder(rx,meOf(rx)),me=L.find(r=>r.me),top=L.filter(r=>r.r<=20&&(!r.me||r.r<=20)).slice(0,20),cut=top[top.length-1].p;
  const row=r=>{const P=PLAYERS[r.i],k=r.me?'me':r.i,w=r.me?0:Object.values(RK[rx].t[r.i]||{}).filter(n=>n==6).length,mw=r.me?Object.entries(store.get('titles',{})).filter(([k])=>k[0]==rx).reduce((a,[,b])=>a+b,0):w;
