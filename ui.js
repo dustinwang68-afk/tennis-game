@@ -5,7 +5,7 @@ let pick={sex:'m',lv:'q',me:0,opp:1,ven:'par',fmt:'bo3',diff:1,...store.get('pic
 if(tour&&tour.v!==2){tour=null;store.set('tour',null)}
 {const t=store.get('titles',{}),o={};let ch=0;for(const k in t){if(k.includes('-'))o[k]=t[k];else{ch=1;o[evKey('m','mel par lon nyc'.includes(k)?'gs':'m',k)]=t[k]}}if(ch)store.set('titles',o)}
 const saveTour=()=>store.set('tour',tour),opps=()=>[...STAR[pick.sex],...POOL[pick.sex]].filter(i=>i!=pick.me);
-const SCR=['home','events','quick','guide','next','over','demo','gear'],busy=b=>$('load').hidden=!b;
+const SCR=['home','events','quick','guide','next','over','demo','gear','ranks'],busy=b=>$('load').hidden=!b;
 function show(id){for(const s of SCR)$(s).hidden=s!=id;if(id)$(id).scrollTop=0}
 const face=(i,c='')=>PLAYERS[i].img?`<img class="${c}" src="${PLAYERS[i].img}" alt="">`:`<span class="ph ${c}">?</span>`;
 const seg=(id,opts,cur)=>`<div class="seg" id="${id}">${opts.map(([v,n])=>`<button id="${id}-${v}" data-v="${v}" aria-pressed="${v==cur}">${n}</button>`).join('')}</div>`;
@@ -13,14 +13,12 @@ const keep=()=>store.set('pick',pick);
 const scoreText=m=>m.sets.map(s=>s.join('-')).concat(m.done<0&&m.fmt!='tb'?[m.gm.join('-')]:[]).join('  ');
 async function hero(){const i=cfg.me=pick.me;busy(!me);await loadHuman(PLAYERS[i].mdl);busy(false);if(i!=pick.me||g.mode!='menu')return;if(me)scene.remove(me.root);if(ai)ai.root.visible=false;me=person(equip(PLAYERS[i]),1,false);me.pos.set(0,0,8)}
 function home(){g.mode='menu';demo=null;g.paused=false;ball.live=ball.vis=false;ptr=null;$('hud').hidden=true;$('msg').classList.remove('on');setVenue(pick.ven,15);hero();drawHome();show('home')}
-/* 积分取每站最好成绩，换算成游戏内排名 */
-const pts=x=>Object.values(store.get('pts',{m:{},f:{}})[x]||{}).reduce((a,b)=>a+b,0),rank=p=>p?Math.max(1,Math.round(320*Math.exp(-p/1500))):null;
 function drawHome(){const P=PLAYERS[pick.me],s=store.get('m',null),p=pts(pick.sex),n=Object.entries(store.get('titles',{})).filter(([k])=>k[0]==pick.sex).reduce((a,[,b])=>a+b,0);
  $('sex').innerHTML=[['m','男子'],['f','女子']].map(([k,t])=>`<button id="sx-${k}" data-v="${k}" aria-pressed="${k==pick.sex}">${t}</button>`).join('');
  const W=$('who'),sl=W.dataset.x==pick.sex?W.scrollLeft:0;W.dataset.x=pick.sex;W.innerHTML=STAR[pick.sex].map((i,k)=>`<button id="pl${k}" data-i="${i}" aria-pressed="${i==pick.me}" ><span>${face(i)}</span>${PLAYERS[i].name}</button>`).join('');W.scrollLeft=sl;{const b=W.querySelector('[aria-pressed=true]');if(b){const x=b.offsetLeft-W.offsetLeft;if(x<W.scrollLeft||x+b.offsetWidth>W.scrollLeft+W.clientWidth)W.scrollLeft=x-W.clientWidth/2+b.offsetWidth/2}}
  $('pn').textContent=P.name;$('pt').textContent=(P.ct?P.ct+'，':'')+P.tag+(P.one?'，单手反拍':'，双手反拍');
  const E=equip(P),ad={pow:E.hit,spd:E.mv};$('bars').innerHTML=[['力量','pow'],['控制','ctl'],['速度','spd'],['旋转','spin'],['发球','srv']].map(([n,k])=>`<div><span>${n}</span><i><b style="width:${Math.min(100,P[k])}%"></b>${ad[k]?`<b class="ad" style="width:${Math.min(ad[k],100-P[k])}%"></b>`:''}</i><em class="num">${P[k]}${ad[k]?`<q>+${ad[k]}</q>`:''}</em></div>`).join('');
- $('tt').innerHTML=p?`排名 ${rank(p)}<br>${p} 分${n?`，${n} 冠`:''}`:'';
+ $('tt').innerHTML=p?`世界第 ${rank(pick.sex)}<br><small>${p} 分${n?`，${n} 冠`:''}</small>`:'';
  $('resume').hidden=!s&&!tour;if(s)$('resume').textContent=`继续比赛：对${PLAYERS[s.cfg.opp].name.split('·').pop()}　${scoreText(s.M)||'刚开始'}`;else if(tour)$('resume').textContent=`继续${VEN[tour.ven].city}${LV[tour.lv].n}：${ROUNDS(tour.lv)[tour.rd]}`}
 const choose=i=>{pick.me=i;if(!opps().includes(pick.opp))pick.opp=opps()[0];keep();hero();drawHome()};
 $('who').onclick=e=>{const b=e.target.closest('button');if(b)choose(+b.dataset.i)};
@@ -40,7 +38,7 @@ function drawEvents(){const t=store.get('titles',{}),b_=store.get('pts',{m:{},f:
 /* 抽签：首轮是资格赛球员，决赛从最适合这块场地的四人里出，中间各轮随机，不重复 */
 const draw=(S,N,n)=>{const R=a=>a.splice(Math.floor(Math.random()*a.length),1)[0],top=S.slice(-8),low=S.slice(0,-8),f=top.splice(-1-Math.floor(Math.random()*4),1)[0],sf=R(top),out=[N[0]];while(out.length<n-2)out.push(R(low));return[...out,sf,f]};
 const fit=(i,v)=>{const P=PLAYERS[i],s=VEN[v].s;return s=='clay'?P.spin+P.spd:s=='grass'?P.srv+P.net*100:P.pow+P.srv};
-function drawNext(){const l=LV[tour.lv],R=ROUNDS(tour.lv),v=VEN[tour.ven];$('nh').textContent=v.city+' '+l.n;$('nb').innerHTML=R.map((r,i)=>`<div class="rd ${i<tour.rd?'done':i==tour.rd?'cur':''}">${i<=tour.rd?face(tour.opps[i]):'<span class="ph">?</span>'}<span><b>${r}</b><small>${i<=tour.rd?PLAYERS[tour.opps[i]].name+'，'+PLAYERS[tour.opps[i]].tag:'等待对手'}</small></span><em>${i<tour.rd?'已胜':''}</em></div>`).join('');
+function drawNext(){const l=LV[tour.lv],R=ROUNDS(tour.lv),v=VEN[tour.ven];$('nh').textContent=v.city+' '+l.n;$('nb').innerHTML=R.map((r,i)=>`<div class="rd ${i<tour.rd?'done':i==tour.rd?'cur':''}">${i<=tour.rd?face(tour.opps[i]):'<span class="ph">?</span>'}<span><b>${r}</b><small>${i<=tour.rd?PLAYERS[tour.opps[i]].name+'，世界第 '+rankOf(tour.opps[i])+'，'+PLAYERS[tour.opps[i]].tag:'等待对手'}</small></span><em>${i<tour.rd?'已胜':''}</em></div>`).join('');
  $('nf').textContent=`${tour.sex=='m'?'男子':'女子'}，${v.indoor?'室内':''}${SURF[v.s].n}：${SURF[v.s].txt}。${FMT[tour.fmt]}，${DIFF[tour.diff].n}难度。`;$('play').textContent='开始'+R[tour.rd]}
 $('play').onclick=()=>{audio();const l=LV[tour.lv];startMatch({me:tour.me,opp:tour.opps[tour.rd],ven:tour.ven,cap:l.cap,fmt:tour.fmt,diff:tour.diff,skill:clamp(lerp(l.lo,l.hi,tour.rd/(l.r-1))+DIFF[tour.diff].ai*.8,.05,1),tour:true})};
 function earn(rd,won){const l=LV[tour.lv],R=l.r,i=won?6:6-(R-rd),v=Math.round(l.pts*PART[clamp(i,0,6)]),all=store.get('pts',{m:{},f:{}}),k=evKey(tour.sex,tour.lv,tour.ven),o=all[tour.sex]=all[tour.sex]||{};o[k]=Math.max(o[k]||0,v);store.set('pts',all);return v}
@@ -56,9 +54,9 @@ function pay(w,champ){const b=cfg.tour&&tour?{q:60,h:100,m:160,gs:240}[tour.lv]*
 function statRows(){const s=g.st;return[['制胜分',s.win],['失误',s.err],['ACE',s.ace],['双误',s.df],['总得分',s.pts]].map(([n,v])=>`<div><b class="num">${v[0]}</b><span>${n}</span><b class="num">${v[1]}</b></div>`).join('')+`<p class="note">最长 ${s.long} 拍，你的最快球速 ${Math.round(s.top)} km/h</p>`}
 function panel(t,btn,fn,h2='回到首页',sub=''){$('os').textContent=sub;$('ot').textContent=t;$('fs').textContent=scoreText(M)||'0-0';$('stats').innerHTML=statRows();$('again').textContent=btn;$('again').onclick=fn;$('home2').textContent=h2;show('over')}
 function finish(){g.mode='over';const w=M.done==0,r=store.get('rec',[0,0]);r[w?0:1]++;store.set('rec',r);store.set('m',null);
- if(cfg.tour&&tour){const l=LV[tour.lv],R=ROUNDS(tour.lv),c=VEN[tour.ven].city+' '+l.n;if(w){const c_=pay(true,tour.rd+1>=l.r);tour.rd++;if(tour.rd>=l.r){const t=store.get('titles',{}),k=evKey(tour.sex,tour.lv,tour.ven);t[k]=(t[k]||0)+1;store.set('titles',t);const v=earn(0,true);tour=null;saveTour();snd.clap(true);return panel(c+'冠军','再选一站',()=>{home();drawEvents();show('events')},'回到首页',`获得 ${v} 分和 ${c_} 金币，排名第 ${rank(pts(cfg.sex))}`)}
+ if(cfg.tour&&tour){const l=LV[tour.lv],R=ROUNDS(tour.lv),c=VEN[tour.ven].city+' '+l.n;if(w){const c_=pay(true,tour.rd+1>=l.r);tour.rd++;if(tour.rd>=l.r){settle(tour,l.r);const t=store.get('titles',{}),k=evKey(tour.sex,tour.lv,tour.ven);t[k]=(t[k]||0)+1;store.set('titles',t);const v=earn(0,true);tour=null;saveTour();snd.clap(true);return panel(c+'冠军','再选一站',()=>{home();drawEvents();show('events')},'回到首页',`获得 ${v} 分和 ${c_} 金币，${ranked(cfg.sex)}`)}
    saveTour();return panel('晋级'+R[tour.rd],'下一轮',()=>{home();drawNext();show('next')},'回到首页',`获得 ${c_} 金币`)}
-  const c_=pay(false),v=earn(tour.rd,false),a={...cfg};return panel('止步'+R[tour.rd],'重打这一轮',()=>startMatch(a),'回到首页',`获得 ${v} 分和 ${c_} 金币，排名第 ${rank(pts(cfg.sex))}`)}
+  settle(tour,tour.rd);const c_=pay(false),v=earn(tour.rd,false),a={...cfg};return panel('止步'+R[tour.rd],'重打这一轮',()=>startMatch(a),'回到首页',`获得 ${v} 分和 ${c_} 金币，${ranked(cfg.sex)}`)}
  const a={...cfg};panel(w?'你赢了':'惜败','再来一局',()=>startMatch(a),'回到首页',`获得 ${pay(w)} 金币`)}
 function pause(){if(g.mode=='menu'||g.mode=='over'||g.paused)return;g.paused=true;ptr=null;panel('暂停','继续',()=>{show('');g.paused=false},'退出（自动存档）')}
 $('home2').onclick=()=>{if(g.paused)g.paused=false;home()};

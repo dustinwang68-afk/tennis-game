@@ -44,10 +44,11 @@ const PLAYERS=[
  {name:'Priya',ct:'印度',tag:'快速防反',sex:'f',mdl:44,img:'c25.jpg',pow:72,ctl:84,spd:95,spin:76,srv:70,bh:0.88,net:0.15,drop:0.1,one:false,look:{hair:'#241d1c',ht:7,br:11,drop:1,shirt:'#c77a2e',shorts:'#3b2d4a'}},
  {name:'药娃',ct:'美国',tag:'发球重炮',sex:'f',mdl:45,img:'c26.jpg',pow:88,ctl:74,spd:78,spin:68,srv:95,bh:0.74,net:0.3,drop:0.06,one:false,look:{hair:'#ecd19a',ht:7,br:12,shirt:'#9aa1aa',shorts:'#5fa86a'}},
  {name:'艾玛',ct:'英国',tag:'冷静反击',sex:'f',mdl:46,img:'c27.jpg',pow:78,ctl:88,spd:86,spin:74,srv:76,bh:0.92,net:0.25,drop:0.1,one:false,look:{hair:'#4b332a',ht:7,br:10,drop:1,shirt:'#23252e',shorts:'#8fb4d0'}},
- {name:'Sophie',ct:'澳大利亚',tag:'教练型控制',sex:'f',mdl:47,img:'c28.jpg',pow:77,ctl:90,spd:80,spin:78,srv:80,bh:0.86,net:0.4,drop:0.14,one:true,look:{hair:'#b48a5c',ht:5,br:10,glass:1,shirt:'#39455c',shorts:'#e6dfd2'}}];
+ {name:'Sophie',ct:'澳大利亚',tag:'教练型控制',sex:'f',mdl:47,img:'c28.jpg',pow:77,ctl:90,spd:80,spin:78,srv:80,bh:0.86,net:0.4,drop:0.14,one:true,look:{hair:'#b48a5c',ht:5,br:10,glass:1,shirt:'#39455c',shorts:'#e6dfd2'}},
+ {name:'伊娃·林登',tag:'上网型',sex:'f',mdl:48,img:'f14.jpg',pow:76,ctl:75,spd:79,spin:70,srv:77,bh:.7,net:.55,drop:.1,one:true,look:{hair:'#8a4a2c',ht:6,br:11,shirt:'#e9e4d6',shorts:'#2f5f8a'}}];
 PLAYERS.forEach((p,i)=>{p.id=i;p.sex=p.sex||'m';p.mdl=p.mdl??i});
 /* 可选球员与只当对手的球员 */
-const STAR={m:[0,1,2,3,15,16,18,20,22,23,24,25,31,32,33,34,35,36,37],f:[7,8,9,10,14,17,19,21,26,27,28,29,30,38,39,40,41]},POOL={m:[4,5,6],f:[11,12,13]};
+const STAR={m:[0,1,2,3,15,16,18,20,22,23,24,25,31,32,33,34,35,36,37],f:[7,8,9,10,14,17,19,21,26,27,28,29,30,38,39,40,41]},POOL={m:[4,5,6],f:[11,12,13,42]};
 const SURF={hard:{n:'硬地',e:1,h:1,run:1,grip:13,txt:'弹跳规则，速度中等'},clay:{n:'红土',e:1.1,h:.84,run:.98,grip:8,txt:'球慢、弹得高，能滑步'},grass:{n:'草地',e:.8,h:1.1,run:.97,grip:10,txt:'球快、弹得低，切削更凶'}};
 const VEN={
  mel:{city:'墨尔本',s:'hard',inn:'#2a68a6',out:'#4a8fbe',wall:'#1b4f8a',sky:'#8fd3f0',back:'city',far:'#8fb7c9'},

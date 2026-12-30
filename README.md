@@ -9,6 +9,7 @@
 - `world.js`：球场与看台
 - `people.js`：球员骨骼与击球动作
 - `game.js`：物理、操作和电脑对手
+- `rank.js`：世界排名与各站成绩
 - `ui.js`：界面与赛事进程
 
 素材授权见 `CREDITS.txt`。
