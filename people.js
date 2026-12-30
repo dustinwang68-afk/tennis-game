@@ -25,7 +25,7 @@ function person(P,dir,white){const i=P.mdl,fem=P.sex=='f',H=HM[i],k=P.look,root=
  const J=H.J,R={},d=(a,b)=>J[b].clone().sub(J[a]);// 静止姿态的方向
  for(const s of'LR'){R['ua'+s]=d('uparm'+s,'fore'+s);R['fa'+s]=d('fore'+s,'hand'+s);R['ax'+s]=V(0,0,0).crossVectors(R['ua'+s],V(0,0,1)).normalize();R['hf'+s]=J['kn2'+s].clone().add(J['kn5'+s]).multiplyScalar(.5).sub(J['hand'+s]).normalize();R['hh'+s]=d('kn5'+s,'kn2'+s).normalize().multiplyScalar(.86).addScaledVector(R['hf'+s],.5).normalize();R['pm'+s]=d('hand'+s,'palm'+s);
   R['th'+s]=d('thigh'+s,'shin'+s);R['sh'+s]=d('shin'+s,'foot'+s)}
- return{P,H,J,R,B,M,mesh,root,rk,dir,pos:V(0,0,0),vel:V(0,0,0),tgt:null,run:0,ph:Math.random()*6,cur:null,side:1,st:1,stretch:0,stroke:null,hop:0,W:{},k:clamp(J.head.y/1.6,.9,1.06)}}
+ return{P,H,J,R,B,M,mesh,root,rk,dir,pos:V(0,0,0),vel:V(0,0,0),tgt:null,run:0,ph:Math.random(),sd:Math.random()*9,cur:null,side:1,st:1,stretch:0,stroke:null,hop:0,W:{},k:clamp(J.head.y/1.6,.9,1.06)}}
 
 /* ----- 动作关键帧。坐标系：[右, 上, 前]（米），右手持拍；hy/cy 为髋/肩转角（正 = 向右后转）-----
    t=0 是击球瞬间；h 持拍手，r 拍头方向，l 左手（'2' 表示双手握拍），a/b 右脚/左脚 [右,前] */
@@ -54,34 +54,47 @@ function sample(name,t){const S=[[-.95-(name=='serve'?.4:0),RDY],...K[name],[.78
  for(const n of NUM)o[n]=H(a[1][n],b[n],c[n],d[1][n]);const lv=(k)=>k.l=='2'?[k.h[0]-.02,k.h[1]+.05,k.h[2]]:k.l;
  for(const n of VEC){const g=n=='l'?lv:k=>k[n];o[n]=g(b).map((_,j)=>H(g(a[1])[j],g(b)[j],g(c)[j],g(d[1])[j]))}o.two=(b.l=='2'?1-u:0)+(c.l=='2'?u:0);return o}
 const flatP=o=>[...NUM.map(n=>o[n]),...VEC.flatMap(n=>o[n]),o.two||0];
+/* 髋先走、肩跟上、手最后：发力从地面一节节传上来 */
+const sm01=(a,b,x)=>{const u=clamp((x-a)/(b-a),0,1);return u*u*(3-2*u)};
+function chain(name,t){const o=sample(name,t),a=sample(name,t+.05),b=sample(name,t+.022);o.hy=a.hy;o.dp=a.dp;o.cy=b.cy;o.px=b.px;
+ const sd=name[0]=='b'?-1:name[0]=='f'?1:0;if(sd)o.ln+=sd*(7*sm01(-.5,-.2,t)*(1-sm01(-.1,.08,t))-6*sm01(-.05,.16,t)*(1-sm01(.35,.7,t)));return o}
+/* 切换动作时不跳到新姿势：记下差值和速度，让它平滑消掉 */
+function settleTo(p,tg,tv,jump,w,dt){const n=tg.length;if(!p.cur){p.cur=tg.slice();p.cv=tg.map(()=>0);p.of=tg.map(()=>0);p.ov=tg.map(()=>0);return}
+ if(dt<1e-6)return;const e=Math.exp(-w*dt);for(let i=0;i<n;i++){if(jump){p.of[i]=p.cur[i]-tg[i];p.ov[i]=clamp(p.cv[i],i<4?-900:-9,i<4?900:9)-tv[i]}
+  const j=p.ov[i]+w*p.of[i];p.of[i]=(p.of[i]+j*dt)*e;p.ov[i]=(p.ov[i]-w*j*dt)*e;const c=tg[i]+p.of[i];p.cv[i]=lerp(p.cv[i],(c-p.cur[i])/dt,.6);p.cur[i]=c}}
 const RC=.468;// 握把到拍心
 function pose(p,dt){
  const J=p.J,R=p.R,B=p.B,W=p.W,ex=k=>1-Math.exp(-k*dt),vr=-p.vel.x*p.dir,vf=p.vel.z*p.dir,sp=Math.hypot(vr,vf);p.run=lerp(p.run,clamp((sp-.25)/2,0,1),ex(14));p.root.position.copy(p.pos);
  // 1. 取动作
- const s=p.stroke,t=s?s.t:9,act=s&&t<.78;let o=act?sample(s.k,t):RDY;const tg=flatP(o);tg[0]=o.hy;if(!p.cur)p.cur=tg.slice();const rate=act&&t>-.3&&t<.3?ex(60):ex(15);for(let i=0;i<tg.length;i++)p.cur[i]=lerp(p.cur[i],tg[i],rate);
+ const s=p.stroke,t=s?s.t:9,act=s&&t<.78;const o=act?chain(s.k,t):RDY,tg=flatP(o),key=act?s.k:'',jump=key!=p.lk||act&&(t-p.lt>dt+.03||t<p.lt-.01);let tv=tg.map(()=>0);if(jump&&act){const q=flatP(chain(s.k,t+.016));tv=q.map((x,i)=>(x-tg[i])/.016)}settleTo(p,tg,tv,jump,act&&t<0?clamp(3.4/Math.max(-t,.1),11,34):11,dt);p.lk=key;p.lt=t;
  const c=p.cur,[hy,cy,px,ln,dp]=c,v3=i=>V(-c[i],c[i+1],c[i+2]);let h=v3(5).multiplyScalar(p.k),rd=v3(8).normalize(),l=v3(11).multiplyScalar(p.k);const fa=[c[14],c[15]],fb=[c[16],c[17]],two=c[18];
  // 2. 步伐
  const k=p.run,fr=1.25+sp*.2;p.ph=(p.ph+dt*fr)%1;const st=sp/fr*.5,ux=sp>.1?vr/sp:0,uf=sp>.1?vf/sp:0,face=clamp(Math.abs(ux)>.3||uf>.3?Math.atan2(ux,Math.max(uf,.25)):0,-1.15,1.15)*clamp((sp-1.4)/2.6,0,1)*k;
- p.face=lerp(p.face||0,face*(act&&t>-.25&&t<.3?.35:1),ex(9));const hipY=-p.face*1-hy*RAD,chY=-p.face*.62-cy*RAD,big=act&&t>-.2&&t<.35?p.stretch:0;
+ p.face=lerp(p.face||0,face*(act&&t>-.25&&t<.3?.35:1),ex(9));const hipY=-p.face*1-hy*RAD,chY=-p.face*.62-cy*RAD,big=p.big=lerp(p.big||0,act&&t>-.2&&t<.35?p.stretch:0,ex(16)),sv=act&&(s.k=='serve'||s.k=='smash');
+ // 后脚蹬转踮起；发球落地后后腿自然向后抬
+ const bk=act?(s.k[0]=='b'&&!/Slice|Drop|Vol|One/.test(s.k)?1:0):-1,hlT=act&&!/Vol|Drop/.test(s.k)?sm01(-.14,.12,t)*(1-sm01(.42,.76,t)):0,kick=sv?sm01(.02,.2,t)*(1-sm01(.3,.58,t)):0;p.hl=p.hl||[0,0];p.kk=lerp(p.kk||0,kick,ex(18));
+ for(const i of[0,1])p.hl[i]=lerp(p.hl[i],i==bk?hlT:0,ex(18));
  const feet=[fa,fb].map(([r,f],i)=>{const q=(p.ph+i*.5)%1,sw=q>=.5,w=sw?(q-.5)*2:q*2,along=sw?lerp(-.5,.5,w*w*(3-2*w)):lerp(.5,-.5,w),sd=(i?-1:1)*.1,sx=sd+ux*along*st*1.05,sf=uf*along*st*1.05+.02,lift=sw?Math.sin(w*Math.PI)*(.1+.035*sp):0,hl=sw?Math.sin(Math.min(1,w*1.5)*Math.PI)*.5+(1-w)*.6:w>.65?(w-.65)*1.7:0;
-  const rr=r*(1+big*.35)+(i==(p.side>0?0:1)?0:0);return{r:lerp(rr,sx,k),f:lerp(f,sf,k),y:lift*k,hl:hl*k}});
- p.hop=Math.max(0,p.hop-dt*2.4);const hopY=Math.sin(p.hop*Math.PI)*.07*(1-k),idle=act?0:(1-k)*Math.sin(performance.now()/210)*.012,air=Math.max(0,-dp);
+  const rr=r*(1+big*.35)+(i==(p.side>0?0:1)?0:0);const hop_=Math.min(.085,Math.hypot(p.cv[14+i*2],p.cv[15+i*2])*.035)*(1-k),kk=i==0?p.kk*(1-k):0;return{r:lerp(rr,sx,k),f:lerp(f,sf,k)-kk*.12,y:lift*k+hop_+kk*.34,hl:hl*k+(1-k)*p.hl[i]*.62+kk*.75}});
+ p.hop=Math.max(0,p.hop-dt*2.4);const hopY=Math.sin(p.hop*Math.PI)*.07*(1-k),idl=p.idl=lerp(p.idl||0,act?0:1-k,ex(6)),tm=performance.now()/1000+p.sd,idle=idl*(Math.sin(tm*4.6)*.014+Math.sin(tm*2.3)*.006),sway=idl*Math.sin(tm*2.3)*.035,air=Math.max(0,-dp);
  // 3. 躯干
  const qh=qA(Y_,hipY),drop=Math.max(dp,0)*(1-k*.35)+k*.05+big*.13-idle,roll=(ln*RAD)+big*p.side*.3,bob=Math.abs(Math.sin(p.ph*Math.PI*2))*.045*k;
- const hipsP=V(-(feet[0].r+feet[1].r)*.5*(1-k)*.8-0,J.hips.y-.035-drop+bob+hopY+air,J.hips.z+(feet[0].f+feet[1].f)*.5*(1-k)*.8-.05*(1-k));
- W.hips=qA(X_,.1).premultiply(qh);const lean=clamp(uf*sp*.02,-.1,.14)*k,pit=px*RAD*(1-k*.3)+lean,mk=f=>{const y=lerp(hipY,chY,f);return qA(Z_,roll*f).multiply(qA(X_,pit*f+ (1-f)*.1)).multiply(qA(Y_,0)).premultiply(Q()).multiply(qA(Y_,y))};
+ const hipsP=V(-(feet[0].r+feet[1].r)*.5*(1-k)*.8+sway+Math.sin(p.ph*Math.PI*2)*.018*k,J.hips.y-.035-drop+bob+hopY+air,J.hips.z+(feet[0].f+feet[1].f)*.5*(1-k)*.8-.05*(1-k));
+ W.hips=qA(X_,.1).premultiply(qh);// 起跑、急停时身体顺着加速度倾
+ p.pv=p.pv||V(vr,0,vf);if(dt>1e-6){p.ac=p.ac||[0,0];const m=ex(7);p.ac[0]=lerp(p.ac[0],clamp((vr-p.pv.x)/dt,-14,14),m);p.ac[1]=lerp(p.ac[1],clamp((vf-p.pv.z)/dt,-14,14),m);p.pv.set(vr,0,vf)}
+ const gt=Math.sin(p.ph*Math.PI*2)*k,lean=clamp(uf*sp*.02,-.1,.14)*k+clamp((p.ac?.[1]||0)*.011,-.1,.12),lr=clamp((p.ac?.[0]||0)*.012,-.13,.13),pit=px*RAD*(1-k*.3)+lean,mk=f=>{const y=lerp(hipY,chY,f);return qA(Z_,roll*f).multiply(qA(X_,pit*f+ (1-f)*.1)).multiply(qA(Y_,0)).premultiply(Q()).multiply(qA(Y_,y))};
  // 前倾沿身体朝向：先转体再俯身
- const tw=f=>{const y=lerp(hipY,chY,f),fy=lerp(y,0,.45);return qA(Y_,fy).multiply(qA(X_,pit*(.25+.75*f))).multiply(qA(Z_,-roll*f)).multiply(qA(Y_,y-fy))};W.spine=tw(.45);W.chest=tw(1);
+ const tw=f=>{const y=lerp(hipY,chY,f),fy=lerp(y,0,.45);return qA(Y_,fy).multiply(qA(X_,pit*(.25+.75*f))).multiply(qA(Z_,-(roll+lr)*f+gt*.03*(1-f))).multiply(qA(Y_,y-fy+gt*(f>.9?.13:-.05)))};W.spine=tw(.45);W.chest=tw(1);
  const wp={hips:hipsP},go=(n,q)=>wp[n]=J[n].clone().sub(J[q]).applyQuaternion(W[q]).add(wp[q]);go('spine','hips');go('chest','spine');go('neck','chest');
  // 4. 头看球
- let hyw=0,hp=.05;if(p.look){const e=p.look.clone().sub(p.pos);const lx=e.x*p.dir,lz=e.z*p.dir,ly=e.y-1.65;hyw=clamp(Math.atan2(lx,Math.max(.05,lz)),-1.25,1.25);hp=clamp(-Math.atan2(ly,Math.hypot(lx,lz)),-.9,.6)}p.hyw=lerp(p.hyw||0,hyw,ex(12));p.hp=lerp(p.hp||0,hp,ex(12));const cY=chY,dy=clamp(p.hyw-cY,-1.3,1.3);
+ let hyw=0,hp=.05;const eye=act&&s.hit&&s.ball&&t<.17?s.ball:p.look;if(eye){const e=eye.clone().sub(p.pos);const lx=e.x*p.dir,lz=e.z*p.dir,ly=e.y-1.65;hyw=clamp(Math.atan2(lx,Math.max(.05,lz)),-1.25,1.25);hp=clamp(-Math.atan2(ly,Math.hypot(lx,lz)),-.9,.6)}p.hyw=lerp(p.hyw||0,hyw,ex(9));p.hp=lerp(p.hp||0,hp,ex(9));const cY=chY,dy=clamp(p.hyw-cY,-1.3,1.3);
  W.head=qA(Y_,cY+dy).multiply(qA(X_,p.hp));W.neck=W.chest.clone().slerp(W.head,.5);go('head','neck');
  // 5. 击球瞬间把拍心送到球上
  if(act&&s.ball&&t>-.32&&t<.22){const w=Math.exp(-((t/(t<0?.13:.09))**2)),b=s.ball.clone().sub(p.pos),q=V(b.x*p.dir,b.y,b.z*p.dir),k0=K[s.k].find(x=>x[0]==0)[1],rc=V(-k0.h[0]-k0.r[0]*RC,k0.h[1]+k0.r[1]*RC,k0.h[2]+k0.r[2]*RC),e=q.sub(rc);if(e.length()>.75)e.setLength(.75);h.addScaledVector(e,w);if(two>.5)l.addScaledVector(e,w)}
  const H0=J.head.y/1.6;
  // 跑动摆臂
- const swg=Math.sin(p.ph*Math.PI*2)*k*(act&&t>-.5&&t<.4?0:1);if(k>0&&(!act||t<-.45)){const m=k*.85;h.lerp(V(-.3,1.02,.2).applyAxisAngle(Y_,-p.face).add(V(0,swg*.08,swg*.24)),m);rd.lerp(V(-.15,.62,.75).applyAxisAngle(Y_,-p.face),m).normalize();l.lerp(V(.3,1.06,.2).applyAxisAngle(Y_,-p.face).add(V(0,-swg*.08,-swg*.24)),m)}
- h.y=(h.y-drop*0)*1+hopY;l.y+=hopY;
+ const free=!act?1:t<0?1-sm01(-.72,-.42,t):sm01(.42,.78,t);p.fr=lerp(p.fr??1,free,ex(13));const swg=gt*p.fr,m=k*.85*p.fr;if(m>.002){h.lerp(V(-.3,1.02,.2).applyAxisAngle(Y_,-p.face).add(V(0,swg*.08,swg*.24)),m);rd.lerp(V(-.15,.62,.75).applyAxisAngle(Y_,-p.face),m).normalize();l.lerp(V(.3,1.06,.2).applyAxisAngle(Y_,-p.face).add(V(0,-swg*.08,-swg*.24)),m)}
+ h.y+=hopY-idle*.8;l.y+=hopY-idle*.8;h.x+=sway*.7;l.x+=sway*.7;h.z+=idl*Math.sin(tm*2.3+1)*.012;rd.x+=idl*Math.sin(tm*2.3+.6)*.05;rd.normalize();
  // 6. 手臂
  const arm=(S,grip,axis,two)=>{const up='uparm'+S,cl='clav'+S,sg=S=='R'?-1:1,rs=clamp((grip.y-1.4)*.75,0,.5);W[cl]=W.chest.clone().multiply(qA(Z_,sg*rs));go(cl,'chest');go(up,cl);const A=wp[up],l1=R['ua'+S].length(),l2=R['fa'+S].length();let wr=grip.clone(),fd=null,qhand;
   const pole=V(sg*.75,lerp(-1,-.15,clamp((grip.y-1.35)/.5,0,1)),lerp(-.45,.05,clamp((grip.y-1.35)/.5,0,1))).applyQuaternion(qA(Y_,chY*.55));
