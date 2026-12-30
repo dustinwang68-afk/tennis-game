@@ -45,10 +45,21 @@ const PLAYERS=[
  {name:'药娃',ct:'美国',tag:'发球重炮',sex:'f',mdl:45,img:'c26.jpg',pow:88,ctl:74,spd:78,spin:68,srv:95,bh:0.74,net:0.3,drop:0.06,one:false,look:{hair:'#ecd19a',ht:7,br:12,shirt:'#9aa1aa',shorts:'#5fa86a'}},
  {name:'艾玛',ct:'英国',tag:'冷静反击',sex:'f',mdl:46,img:'c27.jpg',pow:78,ctl:88,spd:86,spin:74,srv:76,bh:0.92,net:0.25,drop:0.1,one:false,look:{hair:'#4b332a',ht:7,br:10,drop:1,shirt:'#23252e',shorts:'#8fb4d0'}},
  {name:'Sophie',ct:'澳大利亚',tag:'教练型控制',sex:'f',mdl:47,img:'c28.jpg',pow:77,ctl:90,spd:80,spin:78,srv:80,bh:0.86,net:0.4,drop:0.14,one:true,look:{hair:'#b48a5c',ht:5,br:10,glass:1,shirt:'#39455c',shorts:'#e6dfd2'}},
- {name:'伊娃·林登',tag:'上网型',sex:'f',mdl:48,img:'f14.jpg',pow:76,ctl:75,spd:79,spin:70,srv:77,bh:.7,net:.55,drop:.1,one:true,look:{hair:'#8a4a2c',ht:6,br:11,shirt:'#e9e4d6',shorts:'#2f5f8a'}}];
+ {name:'伊娃·林登',tag:'上网型',sex:'f',mdl:48,img:'f14.jpg',pow:76,ctl:75,spd:79,spin:70,srv:77,bh:.7,net:.55,drop:.1,one:true,look:{hair:'#8a4a2c',ht:6,br:11,shirt:'#e9e4d6',shorts:'#2f5f8a'}},
+ /* 第三批女子 */
+ {name:'Ryba',ct:'哈萨克斯坦',tag:'大力发球',sex:'f',mdl:49,img:'c30.jpg',pow:92,ctl:79,spd:75,spin:70,srv:97,bh:0.84,net:0.25,drop:0.06,one:false,look:{hair:'#dcb488',ht:5,br:12,band:'#f4f4f2',ring:1,shirt:'#f3f3f0',shorts:'#f3f3f0'}},
+ {name:'Mira',ct:'俄罗斯',tag:'全能变化',sex:'f',mdl:50,img:'c31.jpg',pow:79,ctl:87,spd:88,spin:78,srv:79,bh:0.9,net:0.35,drop:0.2,one:false,look:{hair:'#c9ab84',ht:1,br:10,shirt:'#1f2a4d',shorts:'#1f2a4d'}},
+ {name:'Saba',ct:'白俄罗斯',tag:'重炮底线',sex:'f',mdl:51,img:'c32.jpg',pow:97,ctl:77,spd:79,spin:79,srv:88,bh:0.88,net:0.3,drop:0.12,one:false,look:{hair:'#b08a63',ht:5,br:10,drop:1,shirt:'#1b2036',shorts:'#1b2036'}},
+ {name:'Gauf',ct:'美国',tag:'飞毛腿',sex:'f',mdl:52,img:'c33.jpg',pow:82,ctl:78,spd:97,spin:80,srv:85,bh:0.93,net:0.4,drop:0.08,one:false,look:{hair:'#1d1817',ht:5,br:11,band:'#5c3f7c',ring:1,shirt:'#5a3d74',shorts:'#5a3d74'}},
+ {name:'Jessy',ct:'美国',tag:'平击节奏',sex:'f',mdl:53,img:'c34.jpg',pow:83,ctl:91,spd:80,spin:68,srv:80,bh:0.9,net:0.4,drop:0.12,one:false,look:{hair:'#80593e',ht:5,br:12,band:'#f4f4f2',ring:1,shirt:'#1c2238',shorts:'#f3f3f0'}},
+ {name:'Svitona',ct:'乌克兰',tag:'防守反击',sex:'f',mdl:54,img:'c35.jpg',pow:78,ctl:87,spd:91,spin:75,srv:78,bh:0.86,net:0.2,drop:0.1,one:false,look:{hair:'#dcab70',ht:5,br:10,band:'#f4f4f2',drop:1,shirt:'#f3f3f0',shorts:'#3a4f7a'}},
+ {name:'Noswa',ct:'捷克',tag:'平击强攻',sex:'f',mdl:55,img:'c36.jpg',pow:89,ctl:81,spd:78,spin:72,srv:83,bh:0.84,net:0.3,drop:0.1,one:false,look:{hair:'#cfa172',ht:5,br:10,band:'#f4f4f2',ring:1,shirt:'#22397a',shorts:'#f3f3f0'}},
+ {name:'Muhova',ct:'捷克',tag:'全场型',sex:'f',mdl:56,img:'c37.jpg',pow:80,ctl:86,spd:85,spin:82,srv:80,bh:0.8,net:0.68,drop:0.24,one:false,look:{hair:'#785540',ht:5,br:11,drop:1,shirt:'#1a1f38',shorts:'#5b7fb0'}},
+ {name:'Igaa',ct:'波兰',tag:'上旋压制',sex:'f',mdl:57,img:'c38.jpg',pow:85,ctl:85,spd:93,spin:96,srv:75,bh:0.9,net:0.2,drop:0.08,one:false,look:{hair:'#aa8058',ht:5,br:12,band:'#f4f4f2',shirt:'#f3f3f0',shorts:'#c23b46'}},
+ {name:'Marty',ct:'乌克兰',tag:'平击抢攻',sex:'f',mdl:58,img:'c39.jpg',pow:89,ctl:75,spd:86,spin:73,srv:79,bh:0.84,net:0.3,drop:0.14,one:false,look:{hair:'#c0925f',ht:5,br:10,drop:1,shirt:'#2450c8',shorts:'#2450c8'}}];
 PLAYERS.forEach((p,i)=>{p.id=i;p.sex=p.sex||'m';p.mdl=p.mdl??i});
 /* 可选球员与只当对手的球员 */
-const STAR={m:[0,1,2,3,15,16,18,20,22,23,24,25,31,32,33,34,35,36,37],f:[7,8,9,10,14,17,19,21,26,27,28,29,30,38,39,40,41]},POOL={m:[4,5,6],f:[11,12,13,42]};
+const STAR={m:[0,1,2,3,15,16,18,20,22,23,24,25,31,32,33,34,35,36,37],f:[7,8,9,10,14,17,19,21,26,27,28,29,30,38,39,40,41,43,44,45,46,47,48,49,50,51,52]},POOL={m:[4,5,6],f:[11,12,13,42]};
 const SURF={hard:{n:'硬地',e:1,h:1,run:1,grip:13,txt:'弹跳规则，速度中等'},clay:{n:'红土',e:1.1,h:.84,run:.98,grip:8,txt:'球慢、弹得高，能滑步'},grass:{n:'草地',e:.8,h:1.1,run:.97,grip:10,txt:'球快、弹得低，切削更凶'}};
 const VEN={
  mel:{city:'墨尔本',s:'hard',inn:'#2a68a6',out:'#4a8fbe',wall:'#1b4f8a',sky:'#8fd3f0',back:'city',far:'#8fb7c9'},

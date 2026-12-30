@@ -12,7 +12,8 @@ function playEvent(x,l,v,known,rnd){const left=SLOT.slice(),T=RK[x].t,k=l+'-'+v;
  inn.sort((a,b)=>b[0]-a[0]);let r=6;const put=(i,n)=>{(T[i]=T[i]||{})[k]=n};
  for(const[,i]of inn){while(r&&left[r]<=0)r--;left[r]--;put(i,r)}
  for(const i in known)if(i!='me')put(i,known[i])}
-function loadRank(){const s=store.get('rank',null);for(const x of'mf'){if(s?.[x]?.t){RK[x]=s[x];continue}
+function loadRank(){const s=store.get('rank',null);for(const x of'mf'){/* 加了新球员就重排其他人的赛季成绩；你自己的积分另存，不受影响 */
+  if(s?.[x]?.t&&[...STAR[x],...POOL[x]].every(i=>s[x].t[i])){RK[x]=s[x];continue}
   /* 开局的积分榜是固定种子生成的，每个人看到的一样 */
   let a=x=='m'?71:29;const rnd=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
   RK[x]={t:{},p:null};for(const l in TOUR[x])for(const v of TOUR[x][l].split(' '))playEvent(x,l,v,{},rnd)}}
