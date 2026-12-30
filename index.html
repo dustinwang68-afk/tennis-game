@@ -59,9 +59,9 @@ button:focus-visible{outline:3px solid var(--ball);outline-offset:2px}
 #home header{display:flex;justify-content:space-between;align-items:flex-start}
 #home h1{margin:0;font-size:46px;line-height:1.05;font-weight:900;color:var(--chalk);text-shadow:0 3px 0 var(--pine)}#tt{font-weight:800;color:var(--chalk);text-shadow:0 1px 4px #0008}
 .sheet{background:var(--chalk);border-radius:18px;padding:14px;pointer-events:auto}
-#sex{margin-bottom:10px}#who{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
-#who button{padding:0;border-radius:12px;overflow:hidden;background:none;border:3px solid transparent;aspect-ratio:1}#who img{width:100%;height:100%;display:block;object-fit:cover}
-#who [aria-pressed=true]{border-color:var(--clay)}
+#sex{margin-bottom:10px}#who{display:flex;gap:8px;margin:0 -14px 10px;padding:0 14px;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}#who::-webkit-scrollbar{display:none}
+#who button{flex:0 0 70px;padding:0;background:none;font-size:14px;font-weight:700;white-space:nowrap}#who span{display:block;height:70px;border-radius:12px;overflow:hidden;border:3px solid transparent;margin-bottom:2px}#who img{width:100%;height:100%;display:block;object-fit:cover;border-radius:9px}
+#who [aria-pressed=true] span{border-color:var(--clay)}
 #pn{margin:0;font-size:22px;line-height:1.2}#pt{margin:0 0 6px;font-size:14px}
 #bars{display:grid;grid-template-columns:1fr 1fr;gap:3px 16px;margin-bottom:12px;font-size:14px}
 #bars div{display:grid;grid-template-columns:30px 1fr 42px;gap:7px;align-items:center}#bars i{height:7px;background:var(--sand);border-radius:4px;overflow:hidden}#bars b{display:block;height:100%;background:var(--pine)}
@@ -107,5 +107,5 @@ button:focus-visible{outline:3px solid var(--ball);outline-offset:2px}
 <div id="demo" hidden><button class="back">‹ 返回</button><div class="sheet"><div><span id="dt"></span><button id="dv"></button></div><div id="dl"></div></div></div>
 <div id="over" hidden><div><h2 id="ot"></h2><div id="fs" class="num"></div><p id="os" class="note"></p><div id="stats"></div><label id="pl">球速</label><div class="seg" id="pace"><button data-v="0">慢</button><button data-v="1">标准</button><button data-v="2">快</button></div><label id="sll">击球慢放</label><div class="seg" id="slo"><button data-v="0">关</button><button data-v="1">标准</button><button data-v="2">更慢</button></div><button class="go" id="again" style="margin-top:12px"></button><button id="home2">回到首页</button></div></div>
 
-<script src="three.min.js"></script><script src="data.js?v=7"></script><script src="gear.js?v=7"></script><script src="world.js?v=7"></script><script src="people.js?v=7"></script><script src="game.js?v=7"></script><script src="ui.js?v=7"></script>
+<script src="three.min.js"></script><script src="data.js?v=8"></script><script src="gear.js?v=8"></script><script src="world.js?v=8"></script><script src="people.js?v=8"></script><script src="game.js?v=8"></script><script src="ui.js?v=8"></script>
 </body></html>

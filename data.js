@@ -2,23 +2,52 @@
 const store={get(k,d){try{return JSON.parse(localStorage.getItem('clay10-'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('clay10-'+k,JSON.stringify(v))}catch{}}};
 /* ===== 球员、场地、赛事、球路、计分。改数值主要看这个文件 ===== */
 const PLAYERS=[
- {name:'林骁',tag:'全面型防守反击',img:'p0.jpg',pow:72,ctl:84,spd:90,spin:76,srv:72,bh:.9,net:.15,drop:.08,one:false,look:{hair:'#2b272c',ht:3,shirt:'#23232a',shorts:'#f4efe6',smile:1}},
- {name:'马库斯·科尔',tag:'重炮发球手',img:'p1.jpg',pow:92,ctl:68,spd:76,spin:66,srv:95,bh:.6,net:.25,drop:.04,one:false,look:{hair:'#231d1b',ht:1,shirt:'#22304f',shorts:'#e9b13b',beard:.45,ring:1,smile:1}},
- {name:'埃里克·林德',tag:'发球上网型',img:'p2.jpg',pow:78,ctl:80,spd:78,spin:64,srv:87,bh:.7,net:.6,drop:.1,one:true,look:{hair:'#dcae6c',ht:2,shirt:'#2b2e38',shorts:'#58a7c9',smile:0}},
- {name:'迭戈·莫雷诺',tag:'红土强力上旋',img:'p3.jpg',pow:81,ctl:75,spd:84,spin:95,srv:70,bh:.72,net:.05,drop:.12,one:false,look:{hair:'#3d2a20',ht:2,shirt:'#7a6a5b',shorts:'#f4efe6',beard:.75,smile:1}},
+ {name:'阿饼',ct:'中国',tag:'全面型防守反击',img:'p0.jpg',pow:72,ctl:84,spd:90,spin:76,srv:72,bh:.9,net:.15,drop:.08,one:false,look:{hair:'#2b272c',ht:3,shirt:'#23232a',shorts:'#f4efe6',smile:1}},
+ {name:'菲丝',ct:'美国',tag:'重炮发球手',img:'p1.jpg',pow:92,ctl:68,spd:76,spin:66,srv:95,bh:.6,net:.25,drop:.04,one:false,look:{hair:'#231d1b',ht:1,shirt:'#22304f',shorts:'#e9b13b',beard:.45,ring:1,smile:1}},
+ {name:'贺卡',ct:'挪威',tag:'发球上网型',img:'p2.jpg',pow:78,ctl:80,spd:78,spin:64,srv:87,bh:.7,net:.6,drop:.1,one:true,look:{hair:'#dcae6c',ht:2,shirt:'#2b2e38',shorts:'#58a7c9',smile:0}},
+ {name:'霍达儿',ct:'意大利',tag:'红土强力上旋',img:'p3.jpg',pow:81,ctl:75,spd:84,spin:95,srv:70,bh:.72,net:.05,drop:.12,one:false,look:{hair:'#3d2a20',ht:2,shirt:'#7a6a5b',shorts:'#f4efe6',beard:.75,smile:1}},
  {name:'罗宾·韦',tag:'稳健底线',img:'f4.jpg',pow:72,ctl:72,spd:78,spin:72,srv:72,bh:.7,net:.15,drop:.06,one:false,look:{hair:'#6b4530',ht:4,shirt:'#c8452f',shorts:'#22304f'}},
  {name:'奥斯卡·哈恩',tag:'平击快攻',mdl:2,img:'f5.jpg',pow:86,ctl:70,spd:76,spin:60,srv:84,bh:.72,net:.3,drop:.05,one:false,look:{hair:'#4a3326',ht:2,shirt:'#e9e4d6',shorts:'#2f6f5e'}},
  {name:'周泽宇',tag:'切削变化',mdl:0,img:'f6.jpg',pow:70,ctl:80,spd:82,spin:70,srv:70,bh:.8,net:.35,drop:.14,one:true,look:{hair:'#1f1c1f',ht:3,shirt:'#2f7f8f',shorts:'#f4efe6'}},
- {name:'伊莎贝尔·莫罗',tag:'全面型控制',sex:'f',mdl:10,img:'w0.jpg',pow:76,ctl:86,spd:84,spin:78,srv:76,bh:.92,net:.25,drop:.12,one:false,look:{hair:'#463129',ht:7,shirt:'#26262b',shorts:'#f2efe8',hoop:1}},
- {name:'克莱尔·杜邦',tag:'发球上网型',sex:'f',mdl:11,img:'w1.jpg',pow:80,ctl:80,spd:78,spin:64,srv:87,bh:.74,net:.6,drop:.12,one:true,look:{hair:'#7d553c',ht:7,shirt:'#d9d0c2',shorts:'#2f6f5e',hoop:1}},
- {name:'卢西亚·罗梅罗',tag:'红土强力上旋',sex:'f',mdl:12,img:'w2.jpg',pow:79,ctl:78,spd:90,spin:94,srv:69,bh:.76,net:.1,drop:.14,one:false,look:{hair:'#3a2822',ht:5,shirt:'#f7f5ef',shorts:'#c8452f',hoop:1}},
- {name:'艾拉·诺瓦克',tag:'重炮进攻',sex:'f',mdl:13,img:'w3.jpg',pow:93,ctl:69,spd:79,spin:68,srv:93,bh:.74,net:.25,drop:.05,one:false,look:{hair:'#e6c083',ht:5,shirt:'#2a3350',shorts:'#58a7c9',hoop:1}},
+ {name:'诺娃',ct:'英国',tag:'全面型控制',sex:'f',mdl:10,img:'w0.jpg',pow:76,ctl:86,spd:84,spin:78,srv:76,bh:.92,net:.25,drop:.12,one:false,look:{hair:'#463129',ht:7,shirt:'#26262b',shorts:'#f2efe8',hoop:1}},
+ {name:'虎妞',ct:'法国',tag:'发球上网型',sex:'f',mdl:11,img:'w1.jpg',pow:80,ctl:80,spd:78,spin:64,srv:87,bh:.74,net:.6,drop:.12,one:true,look:{hair:'#7d553c',ht:7,shirt:'#d9d0c2',shorts:'#2f6f5e',hoop:1}},
+ {name:'冰美人',ct:'墨西哥',tag:'红土强力上旋',sex:'f',mdl:12,img:'w2.jpg',pow:79,ctl:78,spd:90,spin:94,srv:69,bh:.76,net:.1,drop:.14,one:false,look:{hair:'#3a2822',ht:5,shirt:'#f7f5ef',shorts:'#c8452f',hoop:1}},
+ {name:'丝袜',ct:'澳大利亚',tag:'重炮进攻',sex:'f',mdl:13,img:'w3.jpg',pow:93,ctl:69,spd:79,spin:68,srv:93,bh:.74,net:.25,drop:.05,one:false,look:{hair:'#e6c083',ht:5,shirt:'#2a3350',shorts:'#58a7c9',hoop:1}},
  {name:'阿米娜·迪亚洛',tag:'平击快攻',sex:'f',mdl:14,img:'f11.jpg',pow:88,ctl:71,spd:81,spin:62,srv:85,bh:.74,net:.3,drop:.05,one:false,look:{hair:'#1d1715',ht:5,shirt:'#f0b429',shorts:'#2b2f3a'}},
  {name:'沈若溪',tag:'切削变化',sex:'f',mdl:15,img:'f12.jpg',pow:70,ctl:83,spd:87,spin:70,srv:68,bh:.85,net:.35,drop:.16,one:true,look:{hair:'#2a2528',ht:6,shirt:'#d9483b',shorts:'#f4efe6'}},
- {name:'汉娜·科瓦奇',tag:'稳健底线',sex:'f',mdl:13,img:'f13.jpg',pow:73,ctl:74,spd:78,spin:71,srv:72,bh:.72,net:.15,drop:.06,one:false,look:{hair:'#6e4630',ht:5,shirt:'#3b7d69',shorts:'#e9e4d6'}}];
+ {name:'汉娜·科瓦奇',tag:'稳健底线',sex:'f',mdl:13,img:'f13.jpg',pow:73,ctl:74,spd:78,spin:71,srv:72,bh:.72,net:.15,drop:.06,one:false,look:{hair:'#6e4630',ht:5,shirt:'#3b7d69',shorts:'#e9e4d6'}},
+ /* 新加入的 28 位 */
+ {name:'女王',ct:'中国',tag:'全场压制',sex:'f',mdl:20,img:'c1.jpg',pow:84,ctl:82,spd:82,spin:76,srv:82,bh:0.86,net:0.3,drop:0.08,one:false,look:{hair:'#33292a',ht:7,br:11,hoop:1,shirt:'#ece6dd',shorts:'#8c2f45'}},
+ {name:'玻璃',ct:'印度',tag:'精准控制',mdl:21,img:'c2.jpg',pow:74,ctl:90,spd:82,spin:76,srv:74,bh:0.88,net:0.25,drop:0.12,one:false,look:{hair:'#2a2220',ht:1,br:2,shirt:'#43474f',shorts:'#f4efe6'}},
+ {name:'紫薇',ct:'德国',tag:'平击快攻',mdl:22,img:'c3.jpg',pow:88,ctl:76,spd:78,spin:64,srv:86,bh:0.74,net:0.3,drop:0.05,one:false,look:{hair:'#d9b070',ht:2,br:3,shirt:'#2a3145',shorts:'#7d5fa8'}},
+ {name:'保总',ct:'意大利',tag:'节奏大师',sex:'f',mdl:23,img:'c4.jpg',pow:76,ctl:86,spd:80,spin:80,srv:74,bh:0.88,net:0.25,drop:0.2,one:true,look:{hair:'#4a3128',ht:7,br:10,hoop:1,shirt:'#3a2d2b',shorts:'#d8b06a'}},
+ {name:'野兔',ct:'澳大利亚',tag:'疾速跑动',mdl:24,img:'c5.jpg',pow:74,ctl:76,spd:96,spin:76,srv:74,bh:0.8,net:0.25,drop:0.08,one:false,look:{hair:'#6e4a34',ht:3,br:1,shirt:'#26334d',shorts:'#e9b13b'}},
+ {name:'海后',ct:'日本',tag:'切削变化',sex:'f',mdl:25,img:'c6.jpg',pow:70,ctl:88,spd:90,spin:68,srv:68,bh:0.88,net:0.38,drop:0.18,one:true,look:{hair:'#2b2425',ht:7,br:12,shirt:'#e4e0e6',shorts:'#4a7fa8',bt:8}},
+ {name:'梅总',ct:'俄罗斯',tag:'底线重炮',mdl:26,img:'c7.jpg',pow:90,ctl:78,spd:76,spin:70,srv:84,bh:0.86,net:0.08,drop:0.04,one:false,look:{hair:'#5f4231',ht:8,br:3,shirt:'#25262c',shorts:'#a8323a'}},
+ {name:'小米辣',ct:'俄罗斯',tag:'暴力抢攻',sex:'f',mdl:27,img:'c8.jpg',pow:95,ctl:68,spd:80,spin:70,srv:86,bh:0.8,net:0.2,drop:0.05,one:false,look:{hair:'#dcb87e',ht:7,br:10,hoop:1,shirt:'#c93a2b',shorts:'#f4efe6'}},
+ {name:'表弟',ct:'法国',tag:'创意花式',mdl:28,img:'c9.jpg',pow:76,ctl:82,spd:82,spin:78,srv:76,bh:0.78,net:0.4,drop:0.24,one:true,look:{hair:'#5b3d2b',ht:8,br:1,shirt:'#f2efe9',shorts:'#2f4a8a'}},
+ {name:'鸭鸭',ct:'英国',tag:'草地截击',mdl:29,img:'c10.jpg',pow:76,ctl:82,spd:80,spin:62,srv:85,bh:0.74,net:0.62,drop:0.1,one:true,look:{hair:'#94694a',ht:1,br:2,shirt:'#27304a',shorts:'#f0c94a'}},
+ {name:'大本',ct:'墨西哥',tag:'顽强防守',mdl:30,img:'c11.jpg',pow:72,ctl:84,spd:93,spin:84,srv:68,bh:0.86,net:0.08,drop:0.1,one:false,look:{hair:'#2a2321',ht:1,br:3,ring:1,shirt:'#4d6a72',shorts:'#e9e0cf'}},
+ {name:'Jack',ct:'澳大利亚',tag:'发球上网型',mdl:31,img:'c12.jpg',pow:82,ctl:78,spd:78,spin:64,srv:90,bh:0.7,net:0.6,drop:0.06,one:false,look:{hair:'#4a3427',ht:4,br:0,shirt:'#f1eee6',shorts:'#2f7a55'}},
+ {name:'Ananya',ct:'印度',tag:'稳健底线',sex:'f',mdl:32,img:'c13.jpg',pow:74,ctl:86,spd:86,spin:80,srv:72,bh:0.9,net:0.12,drop:0.08,one:false,look:{hair:'#29211f',ht:7,br:11,drop:1,shirt:'#d98a6a',shorts:'#2f4a5e'}},
+ {name:'大富',ct:'美国',tag:'重炮进攻',sex:'f',mdl:33,img:'c14.jpg',pow:94,ctl:72,spd:82,spin:70,srv:92,bh:0.74,net:0.22,drop:0.05,one:false,look:{hair:'#2a2120',ht:1,br:12,hoop:1,shirt:'#2b3252',shorts:'#f0b429'}},
+ {name:'火娃',ct:'德国',tag:'精准控制',sex:'f',mdl:34,img:'c15.jpg',pow:76,ctl:92,spd:80,spin:72,srv:74,bh:0.92,net:0.3,drop:0.14,one:false,look:{hair:'#d2a86c',ht:5,br:10,glass:1,shirt:'#5e7360',shorts:'#d9543b'}},
+ {name:'Sofia',ct:'意大利',tag:'红土上旋',sex:'f',mdl:35,img:'c16.jpg',pow:80,ctl:78,spd:86,spin:94,srv:70,bh:0.78,net:0.1,drop:0.14,one:false,look:{hair:'#3a2a26',ht:7,br:10,hoop:1,shirt:'#b9674a',shorts:'#f1e5d3'}},
+ {name:'果王',ct:'埃及',tag:'强力上旋',sex:'f',mdl:36,img:'c17.jpg',pow:84,ctl:76,spd:84,spin:95,srv:74,bh:0.76,net:0.12,drop:0.1,one:false,look:{hair:'#33261f',ht:1,br:11,hoop:1,shirt:'#e8dccb',shorts:'#3f8f78'}},
+ {name:'大福',ct:'埃及',tag:'全能战士',mdl:37,img:'c18.jpg',pow:84,ctl:82,spd:84,spin:80,srv:82,bh:0.82,net:0.28,drop:0.1,one:false,look:{hair:'#2a211e',ht:1,br:2,shirt:'#2c2524',shorts:'#d8b06a'}},
+ {name:'Lucas',ct:'法国',tag:'全面型',mdl:38,img:'c19.jpg',pow:80,ctl:82,spd:82,spin:78,srv:78,bh:0.82,net:0.3,drop:0.14,one:true,look:{hair:'#6b4a34',ht:3,br:3,shirt:'#6d6a55',shorts:'#f2ede2'}},
+ {name:'Arjun',ct:'印度',tag:'反击专家',mdl:39,img:'c20.jpg',pow:74,ctl:86,spd:90,spin:74,srv:72,bh:0.9,net:0.12,drop:0.08,one:false,look:{hair:'#1f1a19',ht:4,br:0,shirt:'#eeeae2',shorts:'#36506e'}},
+ {name:'负离子',ct:'美国',tag:'大力发球',mdl:40,img:'c21.jpg',pow:88,ctl:72,spd:74,spin:64,srv:97,bh:0.66,net:0.35,drop:0.04,one:false,look:{hair:'#7b563c',ht:4,br:1,shirt:'#26272d',shorts:'#4fb0c6'}},
+ {name:'保罗',ct:'澳大利亚',tag:'网前高手',mdl:41,img:'c22.jpg',pow:78,ctl:84,spd:80,spin:64,srv:86,bh:0.72,net:0.68,drop:0.12,one:true,look:{hair:'#cda670',ht:1,br:2,shirt:'#4a4f57',shorts:'#d8614a'}},
+ {name:'德鸡',ct:'德国',tag:'铁血底线',mdl:42,img:'c23.jpg',pow:91,ctl:80,spd:74,spin:76,srv:84,bh:0.84,net:0.06,drop:0.03,one:false,look:{hair:'#3d2b22',ht:4,br:3,shirt:'#20242b',shorts:'#8a8f96'}},
+ {name:'狐狸',ct:'意大利',tag:'狡猾多变',mdl:43,img:'c24.jpg',pow:74,ctl:86,spd:84,spin:80,srv:72,bh:0.8,net:0.35,drop:0.26,one:true,look:{hair:'#3b2a22',ht:1,br:0,shirt:'#efece4',shorts:'#c8622f'}},
+ {name:'Priya',ct:'印度',tag:'快速防反',sex:'f',mdl:44,img:'c25.jpg',pow:72,ctl:84,spd:95,spin:76,srv:70,bh:0.88,net:0.15,drop:0.1,one:false,look:{hair:'#241d1c',ht:7,br:11,drop:1,shirt:'#c77a2e',shorts:'#3b2d4a'}},
+ {name:'药娃',ct:'美国',tag:'发球重炮',sex:'f',mdl:45,img:'c26.jpg',pow:88,ctl:74,spd:78,spin:68,srv:95,bh:0.74,net:0.3,drop:0.06,one:false,look:{hair:'#ecd19a',ht:7,br:12,shirt:'#9aa1aa',shorts:'#5fa86a'}},
+ {name:'艾玛',ct:'英国',tag:'冷静反击',sex:'f',mdl:46,img:'c27.jpg',pow:78,ctl:88,spd:86,spin:74,srv:76,bh:0.92,net:0.25,drop:0.1,one:false,look:{hair:'#4b332a',ht:7,br:10,drop:1,shirt:'#23252e',shorts:'#8fb4d0'}},
+ {name:'Sophie',ct:'澳大利亚',tag:'教练型控制',sex:'f',mdl:47,img:'c28.jpg',pow:77,ctl:90,spd:80,spin:78,srv:80,bh:0.86,net:0.4,drop:0.14,one:true,look:{hair:'#b48a5c',ht:5,br:10,glass:1,shirt:'#39455c',shorts:'#e6dfd2'}}];
 PLAYERS.forEach((p,i)=>{p.id=i;p.sex=p.sex||'m';p.mdl=p.mdl??i});
 /* 可选球员与只当对手的球员 */
-const STAR={m:[0,1,2,3],f:[7,8,9,10]},POOL={m:[4,5,6],f:[11,12,13]};
+const STAR={m:[0,1,2,3,15,16,18,20,22,23,24,25,31,32,33,34,35,36,37],f:[7,8,9,10,14,17,19,21,26,27,28,29,30,38,39,40,41]},POOL={m:[4,5,6],f:[11,12,13]};
 const SURF={hard:{n:'硬地',e:1,h:1,run:1,grip:13,txt:'弹跳规则，速度中等'},clay:{n:'红土',e:1.1,h:.84,run:.98,grip:8,txt:'球慢、弹得高，能滑步'},grass:{n:'草地',e:.8,h:1.1,run:.97,grip:10,txt:'球快、弹得低，切削更凶'}};
 const VEN={
  mel:{city:'墨尔本',s:'hard',inn:'#2a68a6',out:'#4a8fbe',wall:'#1b4f8a',sky:'#8fd3f0',back:'city',far:'#8fb7c9'},
