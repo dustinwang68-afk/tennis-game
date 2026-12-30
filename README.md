@@ -5,6 +5,7 @@
 纯静态网页，无需构建。本地运行：`python3 -m http.server`，再打开 `http://localhost:8000`。
 
 - `data.js`：球员、场地、赛事、球路、球速和计分（调数值主要改这里）
+- `gear.js`：球拍与球鞋
 - `world.js`：球场与看台
 - `people.js`：球员骨骼与击球动作
 - `game.js`：物理、操作和电脑对手

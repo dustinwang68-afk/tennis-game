@@ -1,4 +1,5 @@
 'use strict';
+const store={get(k,d){try{return JSON.parse(localStorage.getItem('clay10-'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('clay10-'+k,JSON.stringify(v))}catch{}}};
 /* ===== 球员、场地、赛事、球路、计分。改数值主要看这个文件 ===== */
 const PLAYERS=[
  {name:'林骁',tag:'全面型防守反击',img:'p0.jpg',pow:72,ctl:84,spd:90,spin:76,srv:72,bh:.9,net:.15,drop:.08,one:false,look:{hair:'#2b272c',ht:3,shirt:'#23232a',shorts:'#f4efe6',smile:1}},
@@ -66,7 +67,9 @@ const TOUR={m:{gs:'mel par lon nyc',m:'idw mia mon mad rom cin sha',h:'rot dub b
 const evKey=(x,l,v)=>x+'-'+l+'-'+v,PART=[.03,.05,.1,.2,.4,.65,1];
 const RNAME=['三十二强','十六强','四分之一决赛','半决赛','决赛'],ROUNDS=l=>RNAME.slice(5-LV[l].r);
 const FMT={bo3:'三盘两胜',one:'一盘定胜负',tb:'抢十'};
-const PACE=[{n:'慢',k:.66},{n:'标准',k:.86},{n:'快',k:1.05}];
+const PACE=[{n:'慢',k:.86},{n:'标准',k:1.06},{n:'快',k:1.25}];
+/* 来球到身前时的慢放倍率 */
+const SLOW=[{n:'关',k:1},{n:'标准',k:.56},{n:'更慢',k:.34}];
 const DIFF=[{n:'轻松',win:1.45,ai:-.18},{n:'标准',win:1.1,ai:0},{n:'硬核',win:.85,ai:.15}];
 
 /* 球路：G 下坠力（上旋大、切削小），T 基准飞行时间，fast 发力能缩短多少，e 弹跳，h 落地后保留的速度，net 过网余量，err 失误倍率 */
