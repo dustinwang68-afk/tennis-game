@@ -5,13 +5,13 @@ let pick={sex:'m',lv:'q',me:0,opp:1,ven:'par',fmt:'bo3',diff:1,...store.get('pic
 if(tour&&tour.v!==2){tour=null;store.set('tour',null)}
 {const t=store.get('titles',{}),o={};let ch=0;for(const k in t){if(k.includes('-'))o[k]=t[k];else{ch=1;o[evKey('m','mel par lon nyc'.includes(k)?'gs':'m',k)]=t[k]}}if(ch)store.set('titles',o)}
 const saveTour=()=>store.set('tour',tour),opps=()=>[...STAR[pick.sex],...POOL[pick.sex]].filter(i=>i!=pick.me);
-const SCR=['home','events','quick','guide','next','over','demo','gear','ranks','cal','save'],busy=b=>$('load').hidden=!b;
+const SCR=['home','events','quick','guide','next','over','demo','gear','ranks','cal','save'],busy=b=>{const L=$('load');L.onclick=null;L.className='';L.textContent='正在加载球员…';L.hidden=!b},oops=(t,f)=>{const L=$('load');L.textContent=t;L.className='bad';L.hidden=false;L.onclick=()=>{busy(false);f()}};
 function show(id){for(const s of SCR)$(s).hidden=s!=id;if(id)$(id).scrollTop=0}
 const face=(i,c='')=>PLAYERS[i].img?`<img class="${c}" src="${PLAYERS[i].img}" alt="">`:`<span class="ph ${c}">?</span>`;
 const seg=(id,opts,cur)=>`<div class="seg" id="${id}">${opts.map(([v,n])=>`<button id="${id}-${v}" data-v="${v}" aria-pressed="${v==cur}">${n}</button>`).join('')}</div>`;
 const keep=()=>store.set('pick',pick);
 const scoreText=m=>m.sets.map(s=>s.join('-')).concat(m.done<0&&m.fmt!='tb'?[m.gm.join('-')]:[]).join('  ');
-async function hero(){const i=cfg.me=pick.me;busy(!me);await loadHuman(PLAYERS[i].mdl);busy(false);if(i!=pick.me||g.mode!='menu')return;if(me)scene.remove(me.root);if(ai)ai.root.visible=false;me=person(equip(PLAYERS[i]),1,false);me.pos.set(0,0,8)}
+async function hero(){const i=cfg.me=pick.me;busy(!me);try{await loadHuman(PLAYERS[i].mdl)}catch(e){if(i==pick.me&&g.mode=='menu'&&!starting)oops(e.message+'。点这里重试',hero);return}if(!starting)busy(false);if(i!=pick.me||g.mode!='menu')return;if(me)scene.remove(me.root);if(ai)ai.root.visible=false;me=person(equip(PLAYERS[i]),1,false);me.pos.set(0,0,8)}
 function home(){g.mode='menu';demo=null;g.paused=false;ball.live=ball.vis=false;ptr=null;$('hud').hidden=true;$('msg').classList.remove('on');setVenue(pick.ven,15);hero();syncRank();drawHome();show('home')}
 function drawHome(){const P=PLAYERS[pick.me],s=store.get('m',null),p=pts(pick.sex),n=Object.entries(store.get('titles',{})).filter(([k])=>k[0]==pick.sex).reduce((a,[,b])=>a+b,0);
  $('sex').innerHTML=[['m','男子'],['f','女子']].map(([k,t])=>`<button id="sx-${k}" data-v="${k}" aria-pressed="${k==pick.sex}">${t}</button>`).join('');
@@ -48,7 +48,7 @@ const draw=(S,N,n)=>{const R=a=>a.splice(Math.floor(Math.random()*a.length),1)[0
 const fit=(i,v)=>{const P=PLAYERS[i],s=VEN[v].s;return s=='clay'?P.spin+P.spd:s=='grass'?P.srv+P.net*100:P.pow+P.srv};
 /* 旧存档的赛事轮次较少：在还没打的部分前面补上新轮次 */
 function fixTour(){if(!tour||tour.opps.length>=LV[tour.lv].r)return;const n=LV[tour.lv].r-tour.opps.length,B=[...STAR[tour.sex],...POOL[tour.sex]].filter(i=>i!=tour.me&&!tour.opps.includes(i)).sort(()=>Math.random()-.5).slice(0,n);tour.opps.splice(tour.rd,0,...B);saveTour()}
-function drawNext(){const l=LV[tour.lv],R=ROUNDS(tour.lv),v=VEN[tour.ven];$('nh').textContent=v.city+' '+l.n;$('nb').innerHTML=R.map((r,i)=>`<div class="rd ${i<tour.rd?'done':i==tour.rd?'cur':''}">${i<=tour.rd?face(tour.opps[i]):'<span class="ph">?</span>'}<span><b>${r}</b><small>${i<=tour.rd?PLAYERS[tour.opps[i]].name+'，世界第 '+rankOf(tour.opps[i])+'，'+PLAYERS[tour.opps[i]].tag:'等待对手'}</small></span><em>${i<tour.rd?'已胜':''}</em></div>`).join('');
+function drawNext(){/* 先在后台下好对手，点开始就能直接上场 */for(const i of[tour.opps[tour.rd],tour.me])if(PLAYERS[i])loadHuman(PLAYERS[i].mdl).catch(()=>{});const l=LV[tour.lv],R=ROUNDS(tour.lv),v=VEN[tour.ven];$('nh').textContent=v.city+' '+l.n;$('nb').innerHTML=R.map((r,i)=>`<div class="rd ${i<tour.rd?'done':i==tour.rd?'cur':''}">${i<=tour.rd?face(tour.opps[i]):'<span class="ph">?</span>'}<span><b>${r}</b><small>${i<=tour.rd?PLAYERS[tour.opps[i]].name+'，世界第 '+rankOf(tour.opps[i])+'，'+PLAYERS[tour.opps[i]].tag:'等待对手'}</small></span><em>${i<tour.rd?'已胜':''}</em></div>`).join('');
  $('nf').textContent=`${tour.sex=='m'?'男子':'女子'}，${v.indoor?'室内':''}${SURF[v.s].n}：${SURF[v.s].txt}。${FMT[tour.fmt]}，${DIFF[tour.diff].n}难度。`;$('nt').textContent=official(tour)?'正式比赛，计入世界排名':'训练赛：不计排名和奖杯，夺冠得训练赛奖杯';$('nt').className=official(tour)?'of':'';$('play').textContent='开始'+R[tour.rd];const f=fitOf(tour.sex);$('nfit').innerHTML=`起始体力 <b class="num">${startEn(tour.sex)}%</b>，伤病风险${riskOf(f)}${f.inj?`，<b>${INJ[f.inj.k].n}</b>`:''}　›`;$('nfit').onclick=()=>{pick.sex=tour.sex;gt='b';drawGear();show('gear')}}
 $('play').onclick=()=>{audio();const l=LV[tour.lv];startMatch({me:tour.me,opp:tour.opps[tour.rd],ven:tour.ven,cap:l.cap,fmt:tour.fmt,diff:tour.diff,skill:clamp(lerp(l.lo,l.hi,tour.rd/(l.r-1))+DIFF[tour.diff].ai,.05,1),tour:true})};
 function earn(rd,won){const l=LV[tour.lv],R=l.r,i=won?6:6-(R-rd),v=Math.round(l.pts*part(i)),all=store.get('pts',{m:{},f:{}}),k=evKey(tour.sex,tour.lv,tour.ven),o=all[tour.sex]=all[tour.sex]||{},yr=store.get('ped',{m:{},f:{}}),y=edOf(tour),Y=yr[tour.sex]=yr[tour.sex]||{};o[k]=Y[k]==y?Math.max(o[k]||0,v):v;Y[k]=y;store.set('ped',yr);store.set('pts',all);return v}
@@ -78,3 +78,4 @@ $('pace').onclick=e=>{const b=e.target.closest('button');if(b){pace=+b.dataset.v
 const mv=()=>$('wave').style.display=muted?'none':'';mv();$('mute').onclick=()=>{muted=!muted;store.set('mute',muted);audio();mv()};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({live:!['menu','over','final'].includes(g.mode)}));
 const boot=d=>{const s=store.get('m',null);if(d?.live&&s){startMatch(s.cfg,s);pause()}};loadRank();fixTour();home();hot?.ready?hot.ready(boot):boot(hot?.data);requestAnimationFrame(frame);
+window.booted=true;

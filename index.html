@@ -20,7 +20,12 @@ button:focus-visible{outline:3px solid var(--ball);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 <canvas id="c" aria-label="网球场"></canvas>
-<p id="load" style="z-index:3;color:#fff;text-shadow:0 1px 6px #000;position:fixed;inset:45% 0 auto;text-align:center;font-weight:800">正在加载球员…</p>
+<p id="load">正在加载球员…</p>
+<style>#load{z-index:30;position:fixed;left:50%;top:45%;transform:translate(-50%,-50%);width:max-content;max-width:84vw;margin:0;padding:12px 22px;border-radius:14px;background:#0e2b25ee;color:#fffaf0;text-align:center;font-weight:800;font-size:17px;pointer-events:none}#load.bad{pointer-events:auto;cursor:pointer;background:#b8321f}</style>
+<script>
+/* 有文件没下载完整，或新旧版本混在一起时，给出提示并能一键重新载入 */
+window.addEventListener('error',function(e){if(window.booted)return;var s=e.target&&e.target.tagName=='SCRIPT';if(!s&&!e.message)return;var L=document.getElementById('load');if(!L)return;L.hidden=false;L.className='bad';L.textContent='游戏没有加载完整，点这里重新载入';L.onclick=function(){var U=[].map.call(document.scripts,function(x){return x.src}).filter(Boolean);L.textContent='正在重新载入…';Promise.all(U.map(function(u){return fetch(u,{cache:'reload'}).catch(function(){})})).then(function(){location.replace(location.pathname+'?r='+Date.now())})}},true);
+</script>
 
 <style>
 #hud{position:fixed;inset:0;pointer-events:none;max-width:620px;margin:auto}
@@ -125,5 +130,5 @@ button:focus-visible{outline:3px solid var(--ball);outline-offset:2px}
 <div id="demo" hidden><button class="back">‹ 返回</button><div class="sheet"><div><span id="dt"></span><button id="dv"></button></div><div id="dl"></div></div></div>
 <div id="over" hidden><div><h2 id="ot"></h2><div id="fs" class="num"></div><p id="os" class="note"></p><div id="stats"></div><label id="pl">球速</label><div class="seg" id="pace"><button data-v="0">慢</button><button data-v="1">标准</button><button data-v="2">快</button></div><label id="sll">击球慢放</label><div class="seg" id="slo"><button data-v="0">关</button><button data-v="1">标准</button><button data-v="2">更慢</button></div><label id="rpl">精彩回放</label><div class="seg" id="rpf"><button data-v="0">关</button><button data-v="1">偶尔</button><button data-v="2">经常</button></div><button class="go" id="again" style="margin-top:12px"></button><button id="home2">回到首页</button></div></div>
 
-<script src="three.min.js"></script><script src="data.js?v=20"></script><script src="gear.js?v=20"></script><script src="body.js?v=20"></script><script src="world.js?v=20"></script><script src="gait.js?v=20"></script><script src="people.js?v=20"></script><script src="game.js?v=20"></script><script src="cal.js?v=20"></script><script src="rank.js?v=20"></script><script src="save.js?v=20"></script><script src="ui.js?v=20"></script>
+<script src="three.min.js"></script><script src="data.js?v=21"></script><script src="gear.js?v=21"></script><script src="body.js?v=21"></script><script src="world.js?v=21"></script><script src="gait.js?v=21"></script><script src="people.js?v=21"></script><script src="game.js?v=21"></script><script src="cal.js?v=21"></script><script src="rank.js?v=21"></script><script src="save.js?v=21"></script><script src="ui.js?v=21"></script>
 </body></html>
