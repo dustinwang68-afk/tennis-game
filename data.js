@@ -155,7 +155,7 @@ const VEN={
  cha:{city:'夏洛特',s:'hard',inn:'#2a4f96',out:'#3a2a62',wall:'#181430',sky:'#0a0914',back:'city',night:true,indoor:true}};
 VEN.sti.city='斯图加特';VEN.lon.back='tree';
 /* 级别：r 轮数，lo/hi 首轮到决赛的对手强度，cap 看台大小 */
-const LV={gs:{n:'大满贯',s:'大满贯',pts:2000,r:7,lo:.36,hi:.58,cap:15},m:{n:'1000 赛',s:'1000',pts:1000,r:6,lo:.3,hi:.47,cap:11},h:{n:'500 赛',s:'500',pts:500,r:5,lo:.24,hi:.38,cap:8},q:{n:'250 赛',s:'250',pts:250,r:5,lo:.19,hi:.31,cap:5},fn:{n:'年终总决赛',s:'总决赛',pts:1500,r:3,lo:.44,hi:.6,cap:15}};
+const LV={gs:{n:'大满贯',s:'大满贯',pts:2000,r:7,lo:.46,hi:.61,cap:15},m:{n:'1000 赛',s:'1000',pts:1000,r:6,lo:.33,hi:.5,cap:11},h:{n:'500 赛',s:'500',pts:500,r:5,lo:.24,hi:.38,cap:8},q:{n:'250 赛',s:'250',pts:250,r:5,lo:.19,hi:.31,cap:5},fn:{n:'年终总决赛',s:'总决赛',pts:1500,r:3,lo:.44,hi:.6,cap:15}};
 /* 城市、级别与日期参考 2027 年男子、女子巡回赛，日期在 cal.js */
 const TOUR={'m':{'gs':'mel par lon nyc','m':'idw mia mon mad rom tor cin sha pai','h':'rot dal doh rio dub aca bar muc ham hal que was pek tyo bas vie','q':'hkg bri akl ade mpl bue del scl mar buc hou gen stu ros mal eas bas2 uma gst kit est cab win cdu hzh sto ala lyo bru','fn':'tur'},'f':{'gs':'mel par lon nyc','m':'doh dub idw mia mad rom mtl cin pek wuh','h':'bri ade abu mer chs lin sti str que ber bho was mty gdl sgp nin tyo','q':'akl hob ost clu aus bog rou rab ros not eas ham ath pra ias mem sao sel osa can hkg mnl','fn':'cha'}};
 const evKey=(x,l,v)=>x+'-'+l+'-'+v,PART=[.025,.05,.1,.2,.4,.65,1],part=n=>n<0?.005:PART[Math.min(n,6)];// 成绩：6 冠军、5 亚军……0 六十四强、-1 一百二十八强
@@ -166,7 +166,7 @@ const PACE=[{n:'慢',k:.86},{n:'标准',k:1.06},{n:'快',k:1.25}];
 /* 来球到身前时的慢放倍率 */
 const SLOW=[{n:'关',k:1},{n:'标准',k:.56},{n:'更慢',k:.34}];
 /* win 击球时机的宽松程度；ai 对手强度的加成 */
-const DIFF=[{n:'轻松',win:1.4,ai:-.08,t:'对手较弱，击球时机宽松，适合新手'},{n:'标准',win:1,ai:.11,t:'对手失误少，会抓空当，前两轮也不能大意'},{n:'硬核',win:.82,ai:.24,t:'对手主动进攻，击球时机更严'},{n:'大师',win:.7,ai:.4,t:'对手几乎不送分，击球时机最严'}];
+const DIFF=[{n:'轻松',win:1.5,ai:-.15,t:'对手较弱，击球时机宽松，适合新手'},{n:'标准',win:1,ai:.11,t:'对手失误少，会抓空当，前两轮也不能大意'},{n:'硬核',win:.82,ai:.24,t:'对手主动进攻，击球时机更严'},{n:'大师',win:.7,ai:.4,t:'对手几乎不送分，击球时机最严'}];
 
 /* 球路：G 下坠力（上旋大、切削小），T 基准飞行时间，fast 发力能缩短多少，e 弹跳，h 落地后保留的速度，net 过网余量，err 失误倍率 */
 const SHOT={
